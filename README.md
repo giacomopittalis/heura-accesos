@@ -34,7 +34,7 @@ Es una página web que se puede **instalar** como si fuera una aplicación. Tien
 
 Ejecuta `sh empaquetar.sh`. Se crea `dist/heura-accesos-vX.Y.Z.zip` con la app, las instrucciones fáciles y el CSV de prueba.
 
-- **En un ordenador:** basta con extraer el zip y abrir `index.html` con Google Chrome. No hace falta internet ni servidor. En este modo no se puede "instalar" como app, pero funciona igual. Los datos quedan en ese Chrome, así que no hay que mover ni renombrar la carpeta después.
+- **En un ordenador:** basta con extraer el zip y abrir `index.html` con Google Chrome. **Hay que extraerlo siempre:** abierta desde dentro del zip, Windows usa una copia temporal y puede elegir otro navegador, y los datos parecerían perdidos. No hace falta internet ni servidor. En este modo no se puede "instalar" como app, pero funciona igual. Los datos quedan en ese Chrome, así que no hay que mover ni renombrar la carpeta después.
 - **En una tablet:** Chrome para Android no abre bien ficheros sueltos. Hay que publicar la app en GitHub Pages (apartado 1) y darle a la tablet esa dirección.
 
 Todo esto está explicado paso a paso en `INSTRUCCIONES.html`.
