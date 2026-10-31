@@ -97,6 +97,7 @@ Para probar sin datos reales, importa `usuarios_sinteticos.csv`.
 5. La pantalla se pone verde durante 2 segundos. Si te has equivocado, pulsa **Deshacer**.
 6. La **lista de hoy** está siempre a la vista, a la derecha o debajo, con un **contador de accesos**. Cada persona registrada se añade arriba.
 7. Si la persona no aparece, pulsa **No está en la lista** y rellena lo mínimo. La app enseña primero personas parecidas, para no duplicar a nadie.
+8. **Cambio de voluntario o cierre del día:** desde la pantalla de registro, el botón **Cambiar servicio** vuelve al inicio. Allí está **Cambiar**, junto al nombre del voluntario, y **Coordinación → Cerrar el día**.
 
 Además:
 - Si alguien ya entró hoy en ese servicio, la app avisa, pero deja registrarle otra vez.

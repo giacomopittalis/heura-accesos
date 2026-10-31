@@ -170,3 +170,7 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
   - copia completa cifrada, que vuelve a pedir el PIN de coordinación.
 - La pantalla de inicio avisa de los días anteriores con registros sin cerrar.
 - `Repositorio`: nuevo método `fichajes.actualizarVarios(lista)`.
+
+## Mejora pendiente (no incluida en la versión de prueba)
+
+- En la pantalla de registro, el botón «Cambiar servicio» es la única salida hacia el inicio, donde se cambia de voluntario y se llega a Coordinación → Cerrar el día. Propuesta para después de la prueba: en la barra superior, un botón con el nombre del voluntario para cambiarlo sin salir, «Inicio» en lugar de «Cambiar servicio», y un botón «Cerrar el día» que pida el PIN de coordinación. De momento solo está explicado en la documentación.
