@@ -103,7 +103,19 @@ Además:
 - Si la ficha está de **Baja**, se registra igualmente y se marca para revisar.
 - La app se bloquea sola tras 5 minutos sin uso.
 
-## 5. Copias de seguridad
+## 5. Al final de cada día: cerrar el día y exportación final
+
+1. **Coordinación → Cerrar el día.** Por defecto se abre el día pendiente más antiguo o, si no hay ninguno, hoy.
+2. Revisa el resumen: accesos y personas distintas por servicio, fichas de Baja, repetidos, anulados y temporales nuevos.
+3. Pulsa **Cerrar el día** y confirma. Los registros de ese día quedan **cerrados**: ya no se pueden corregir ni anular. Es el "cierre de cuentas".
+4. **Exportación final**, dos botones:
+   - **Registros del día (CSV):** solo IDs, servicio, fecha, hora, ID del voluntario y avisos. Sin nombres.
+   - **Copia completa cifrada:** todos los datos, protegidos con el PIN de coordinación.
+5. Guarda los dos ficheros **en el pendrive de la asociación** y bórralos del aparato.
+
+Si un día se queda sin cerrar, la pantalla de inicio lo avisa con el botón **Cerrar días pendientes**. Si alguien registra una entrada después del cierre, ese día vuelve a aparecer como pendiente, solo con lo nuevo.
+
+## 6. Copias de seguridad
 
 **Hacer una copia** (al menos una vez por semana; la app avisa si pasan más de 7 días):
 1. **Coordinación → Copias → Exportar copia completa** y confirma el PIN de coordinación.
@@ -116,7 +128,7 @@ Además:
 3. Escribe el **PIN de coordinación que había cuando se hizo la copia** y confirma dos veces.
 4. Se sustituyen todos los datos del dispositivo por los de la copia.
 
-## 6. Si se olvida un PIN
+## 7. Si se olvida un PIN
 
 - **Si se olvida el PIN de acceso**, escribe el PIN de coordinación en la pantalla de desbloqueo. Entrarás directamente en **Ajustes** y podrás poner un PIN de acceso nuevo.
 - **Si se olvida el PIN de coordinación**, la puerta sigue funcionando, pero ya no se puede importar, exportar, hacer copias ni cambiar ajustes. Ese PIN no se puede recuperar.
@@ -124,7 +136,7 @@ Además:
 
 Tras 10 intentos fallidos, la app obliga a esperar cada vez más entre intento e intento.
 
-## 7. Si algo falla
+## 8. Si algo falla
 
 | Problema | Qué hacer |
 |---|---|
@@ -135,7 +147,7 @@ Tras 10 intentos fallidos, la app obliga a esperar cada vez más entre intento e
 | Un voluntario no sale al elegir quién registra | En ClinicCloud su TIPO debe ser `Otros`. Corrígelo, exporta e importa otra vez. |
 | Muchas "filas con errores" | El resumen dice la línea y el motivo, normalmente una fecha mal escrita o un ESTADO distinto de Alta o Baja. Corrígelo en ClinicCloud y vuelve a exportar. |
 | Alguien no aparece en la búsqueda | Prueba solo con el apellido o con los últimos números del documento. Si de verdad no está, usa **No está en la lista**. |
-| La app ha perdido los datos | Restaura la última copia (apartado 5). |
+| La app ha perdido los datos | Restaura la última copia (apartado 6), es decir, la copia cifrada del último cierre del día. |
 | "Almacenamiento persistente: no concedido" | Instala la app (apartado 2) y vuelve a pedirlo desde Ajustes. |
 
 ## Para quien quiera probarla en su ordenador

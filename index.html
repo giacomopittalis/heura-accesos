@@ -149,7 +149,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.2.2';
+const VERSION_APP = '1.3.0';
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
@@ -247,7 +247,28 @@ const TEXTOS = {
     coord_titulo: 'Coordinación',
     coord_salir: 'Salir',
     tab_importar: 'Importar CSV', tab_fichajes: 'Fichajes', tab_temporales: 'Temporales',
-    tab_copias: 'Copias', tab_ajustes: 'Ajustes',
+    tab_copias: 'Copias', tab_ajustes: 'Ajustes', tab_cierre: 'Cerrar el día',
+
+    cierre_intro: 'Al final de cada día: revisa el resumen, cierra el día y descarga la exportación final. Los registros cerrados ya no se pueden corregir ni anular.',
+    cierre_pendientes: 'Días anteriores sin cerrar:',
+    cierre_dia: 'Día',
+    cierre_resumen: 'Resumen del {f}',
+    cierre_accesos: 'Accesos', cierre_personas: 'Personas distintas',
+    cierre_detalle: 'Fichas de Baja (revisar): {b} · Repetidos: {r} · Anulados: {a} · Registros temporales nuevos: {t}',
+    cierre_sin_registros: 'No hay registros este día.',
+    cierre_hoy: 'Es el día de hoy: ciérralo cuando ya no vaya a entrar nadie más.',
+    cierre_boton: 'Cerrar el día {f}',
+    cierre_conf: 'Se cerrarán {n} registros del {f}. Después no se podrán corregir ni anular. ¿Seguir?',
+    cierre_si: 'Sí, cerrar el día',
+    cierre_cerrado: 'Día cerrado el {f} por {v}.',
+    cierre_export_titulo: 'Exportación final',
+    cierre_export_intro: 'Descarga los dos ficheros y guárdalos fuera de este aparato, por ejemplo en el pendrive de la asociación. Así no se pierde nada aunque se borre Chrome o se estropee el aparato.',
+    cierre_csv: '1. Registros del día (CSV)',
+    cierre_copia: '2. Copia completa cifrada',
+    cierre_descargado: '✓ Descargado',
+    inicio_dias_sin_cerrar: 'Hay {n} días con registros sin cerrar ({d}).',
+    inicio_cerrar_dias: 'Cerrar días pendientes',
+    aviso_cerrado: 'Cerrado',
 
     imp_intro: 'Elige el CSV exportado de ClinicCloud. Se lee en este dispositivo y no se envía a ningún sitio. Sustituye la lista de personas, pero nunca borra los fichajes.',
     imp_elegir: 'Elegir fichero CSV',
@@ -576,7 +597,7 @@ const Cripto = {
      leerConfig() / guardarConfig(c)          (ajustes cifrados: servicio, voluntario)
      personas.todas() / personas.sustituirMaestra(lista)
      temporales.todos() / temporales.guardar(t) / temporales.siguienteId()
-     fichajes.todos() / fichajes.anadir(f) / fichajes.actualizar(f)
+     fichajes.todos() / fichajes.anadir(f) / fichajes.actualizar(f) / fichajes.actualizarVarios(lista)
      fichajes.consultar({desde, hasta, servicio, personaId}) / fichajes.reasignar(idTmp, idDef)
      exportarTodo() / importarTodo(datos) / borrarTodo()
    ===================================================================== */
@@ -602,6 +623,7 @@ class RepositorioIndexedDB {
       todos: () => this._descifrarTodos('fichajes'),
       anadir: async f => this._poner('fichajes', [await this._cifrarReg(f)]),
       actualizar: async f => this._poner('fichajes', [await this._cifrarReg(f)]),
+      actualizarVarios: async lista => this._poner('fichajes', await this._cifrarVarios(lista)),
       consultar: async ({ desde, hasta, servicio, personaId } = {}) =>
         (await this._descifrarTodos('fichajes')).filter(f =>
           (!desde || f.dia >= desde) && (!hasta || f.dia <= hasta) &&
@@ -775,7 +797,7 @@ const Sesion = {
   bloquear(porInactividad = false) {
     Estado.clave = null;
     repo().cerrar();
-    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], indiceVoluntarios: [], nombres: new Map(), coordinacion: false, filtros: null });
+    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], indiceVoluntarios: [], nombres: new Map(), coordinacion: false, filtros: null, diaCierre: null });
     Estado.config = { servicio: null, voluntario: '', voluntarioId: '' };
     UI.cerrarModal();
     UI.ocultarConfirmacion();
@@ -922,7 +944,29 @@ const Fichajes = {
     Estado.fichajes.push(f);
     return f;
   },
+  // Días anteriores a hoy con registros válidos sin cerrar: [[dia, n], ...] del más antiguo al más reciente
+  diasSinCerrar() {
+    const hoy = Util.diaLocal(), m = new Map();
+    for (const f of Estado.fichajes) if (!f.consolidado && !f.anulado && f.dia < hoy) m.set(f.dia, (m.get(f.dia) || 0) + 1);
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  },
+  // Cierra (consolida) todos los registros abiertos de un día. Devuelve cuántos.
+  async cerrarDia(dia) {
+    const en = new Date().toISOString(), por = Estado.config.voluntario || '';
+    const lista = Estado.fichajes.filter(f => f.dia === dia && !f.consolidado);
+    for (const f of lista) { f.consolidado = true; f.consolidadoEn = en; f.consolidadoPor = por; }
+    await repo().fichajes.actualizarVarios(lista);
+    return lista.length;
+  },
+  csv(lista) {
+    const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO', 'CERRADO'];
+    const filas = lista.slice().sort((a, b) => a.fechaHora.localeCompare(b.fechaHora)).map(f => [f.personaId, f.idOriginal || '', f.servicio,
+      Util.isoADMY(f.dia), Util.hora(f.fechaHora), f.voluntarioId || '', f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '',
+      f.anulado ? 'SI' : '', f.consolidado ? 'SI' : '']);
+    return Util.generarCSV(cab, filas);
+  },
   async anular(f, motivo = '') {
+    if (f.consolidado) return;
     f.anulado = true;
     f.anuladoPor = Estado.config.voluntario || '';
     f.anuladoEn = new Date().toISOString();
@@ -931,6 +975,7 @@ const Fichajes = {
     await repo().fichajes.actualizar(f);
   },
   async corregir(f, { servicio, entrada }) {
+    if (f.consolidado) return false;
     const cambios = [];
     if (servicio && servicio !== f.servicio) {
       cambios.push(T('cambio_servicio', { a: f.servicio, b: servicio }));
@@ -1344,11 +1389,14 @@ const Pantallas = {
     const avisoCopia = ultima === undefined || ultima === null ? T('inicio_aviso_copia_nunca')
       : dias > 7 ? T('inicio_aviso_copia', { d: dias }) : '';
     const s = Estado.config.servicio;
+    const sinCerrar = Fichajes.diasSinCerrar();
     UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
         <h1 style="margin:0">${esc(T('app_nombre'))}</h1>
         <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
       ${avisoCopia ? `<div class="caja aviso"><strong>${esc(avisoCopia)}</strong>
         <div class="fila"><button class="btn" id="b-copia">${esc(T('inicio_hacer_copia'))}</button></div></div>` : ''}
+      ${sinCerrar.length ? `<div class="caja aviso"><strong>${esc(T('inicio_dias_sin_cerrar', { n: sinCerrar.length, d: sinCerrar.slice(0, 5).map(([d]) => Util.isoADMY(d)).join(', ') + (sinCerrar.length > 5 ? '…' : '') }))}</strong>
+        <div class="fila"><button class="btn" id="b-cierre">${esc(T('inicio_cerrar_dias'))}</button></div></div>` : ''}
       ${Estado.personas.length ? '' : `<div class="caja info">${esc(T('inicio_sin_lista'))}</div>`}
       <h2>${esc(T('inicio_voluntario'))}</h2>
       <div id="vol-zona"></div>
@@ -1405,6 +1453,7 @@ const Pantallas = {
     })));
     $('#b-coord').addEventListener('click', () => Pantallas.coordinacion('fichajes'));
     if ($('#b-copia')) $('#b-copia').addEventListener('click', () => Pantallas.coordinacion('copias'));
+    if ($('#b-cierre')) $('#b-cierre').addEventListener('click', () => { Estado.diaCierre = null; Pantallas.coordinacion('cierre'); });
   },
 
   // ---------- Búsqueda y fichaje ----------
@@ -1579,7 +1628,7 @@ const Pantallas = {
       if (!pin || !Estado.clave) return;
       Estado.coordinacion = true;
     }
-    const tabs = ['importar', 'fichajes', 'temporales', 'copias', 'ajustes'];
+    const tabs = ['importar', 'fichajes', 'cierre', 'temporales', 'copias', 'ajustes'];
     UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
         <h1 style="margin:0">${esc(T('coord_titulo'))}</h1>
         <button class="btn" id="b-salir">${esc(T('coord_salir'))}</button></div>
@@ -1738,16 +1787,13 @@ const Secciones = {
       })));
     };
     $('#f-exp', cont).addEventListener('click', () => {
-      const lista = filtrar();
-      const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO'];
-      const filas = lista.slice().reverse().map(f => [f.personaId, f.idOriginal || '', f.servicio, Util.isoADMY(f.dia), Util.hora(f.fechaHora),
-        f.voluntarioId || '', f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '', f.anulado ? 'SI' : '']);
-      Util.descargar(`fichajes-${fl.desde || 'inicio'}-a-${fl.hasta || 'hoy'}.csv`, Util.generarCSV(cab, filas));
+      Util.descargar(`fichajes-${fl.desde || 'inicio'}-a-${fl.hasta || 'hoy'}.csv`, Fichajes.csv(filtrar()));
     });
     pintar();
   },
   htmlAvisos(f) {
     const t = [];
+    if (f.consolidado) t.push(`<span class="tag gris">${esc(T('aviso_cerrado'))}</span>`);
     if (f.anulado) t.push(`<span class="tag gris" title="${esc(f.motivoAnulacion || '')}">${esc(T('aviso_anulado'))}</span>`);
     if (f.revisarEstado) t.push(`<span class="tag baja">${esc(T('aviso_revisar'))}</span>`);
     if (f.repetidoConfirmado) t.push(`<span class="tag av">${esc(T('aviso_repetido'))}</span>`);
@@ -1785,6 +1831,65 @@ const Secciones = {
     });
     if (!ok) return false;
     return Fichajes.corregir(f, { servicio, entrada });
+  },
+
+  // ---------- Cerrar el día y exportación final ----------
+  async cierre(cont) {
+    const hoy = Util.diaLocal();
+    const pendientes = Fichajes.diasSinCerrar();
+    let dia = Estado.diaCierre || (pendientes.length ? pendientes[0][0] : hoy);
+    const hechos = new Set();
+    const pintar = () => {
+      Estado.diaCierre = dia;
+      const delDia = Estado.fichajes.filter(f => f.dia === dia);
+      const validos = delDia.filter(f => !f.anulado);
+      const abiertos = delDia.filter(f => !f.consolidado);
+      const por = s => { const l = validos.filter(f => f.servicio === s); return [l.length, new Set(l.map(f => f.personaId)).size]; };
+      const [mN, mP] = por('MERIENDA'), [dN, dP] = por('DUCHA');
+      const tmpNuevos = Estado.temporales.filter(t => Util.diaLocal(new Date(t.creado)) === dia).length;
+      const cerrado = delDia.find(f => f.consolidado);
+      const fecha = Util.isoADMY(dia);
+      const pend = Fichajes.diasSinCerrar();
+      cont.innerHTML = `<p>${esc(T('cierre_intro'))}</p>
+        ${pend.length ? `<div class="caja aviso"><strong>${esc(T('cierre_pendientes'))}</strong>
+          <div class="fila">${pend.map(([d, n]) => `<button class="btn mini" data-d="${d}">${esc(Util.isoADMY(d))} (${n})</button>`).join('')}</div></div>` : ''}
+        <label for="ci-dia">${esc(T('cierre_dia'))}</label><input type="date" id="ci-dia" value="${esc(dia)}" max="${esc(hoy)}" style="max-width:260px">
+        <h2>${esc(T('cierre_resumen', { f: fecha }))}</h2>
+        ${delDia.length ? `<div class="tabla-scroll"><table>
+            <tr><th></th><th class="num">${esc(T('cierre_accesos'))}</th><th class="num">${esc(T('cierre_personas'))}</th></tr>
+            <tr><td>${esc(T('servicio_MERIENDA'))}</td><td class="num">${mN}</td><td class="num">${mP}</td></tr>
+            <tr><td>${esc(T('servicio_DUCHA'))}</td><td class="num">${dN}</td><td class="num">${dP}</td></tr>
+            <tr><th>${esc(T('fich_total'))}</th><th class="num">${mN + dN}</th><th class="num">${new Set(validos.map(f => f.personaId)).size}</th></tr>
+          </table></div>
+          <p>${esc(T('cierre_detalle', { b: validos.filter(f => f.revisarEstado).length, r: validos.filter(f => f.repetidoConfirmado).length, a: delDia.length - validos.length, t: tmpNuevos }))}</p>
+          ${abiertos.length ? `${dia === hoy ? `<div class="caja info">${esc(T('cierre_hoy'))}</div>` : ''}
+            <button class="btn grande primario" id="ci-cerrar">${esc(T('cierre_boton', { f: fecha }))}</button>`
+            : `<div class="caja ok">${esc(T('cierre_cerrado', { f: Util.fechaHora(cerrado.consolidadoEn), v: cerrado.consolidadoPor || '—' }))}</div>
+            <div class="caja"><h2 style="margin-top:0">${esc(T('cierre_export_titulo'))}</h2><p>${esc(T('cierre_export_intro'))}</p>
+              <div class="fila"><button class="btn grande ${hechos.has('csv') ? '' : 'primario'}" id="ci-csv">${esc(hechos.has('csv') ? T('cierre_descargado') : T('cierre_csv'))}</button>
+              <button class="btn grande ${hechos.has('copia') ? '' : 'primario'}" id="ci-copia">${esc(hechos.has('copia') ? T('cierre_descargado') : T('cierre_copia'))}</button></div></div>`}`
+          : `<p class="vacio">${esc(T('cierre_sin_registros'))}</p>`}`;
+      $('#ci-dia', cont).addEventListener('change', e => { if (e.target.value) { dia = e.target.value; hechos.clear(); pintar(); } });
+      $$('[data-d]', cont).forEach(b => b.addEventListener('click', () => { dia = b.dataset.d; hechos.clear(); pintar(); }));
+      if ($('#ci-cerrar', cont)) $('#ci-cerrar', cont).addEventListener('click', () => UI.conError(async () => {
+        if (!await UI.confirmar(T('cierre_conf', { n: abiertos.length, f: fecha }), { titulo: T('tab_cierre'), aceptar: T('cierre_si') })) return;
+        await Fichajes.cerrarDia(dia);
+        pintar();
+      }));
+      if ($('#ci-csv', cont)) $('#ci-csv', cont).addEventListener('click', () => {
+        Util.descargar(`registros-${dia}.csv`, Fichajes.csv(delDia));
+        hechos.add('csv'); pintar();
+      });
+      if ($('#ci-copia', cont)) $('#ci-copia', cont).addEventListener('click', () => UI.conError(async () => {
+        const pin = await UI.pedirPin(T('copia_pin'), 'coord');
+        if (!pin) return;
+        UI.ocupado();
+        await Copias.exportar(pin);
+        UI.libre();
+        hechos.add('copia'); pintar();
+      }));
+    };
+    pintar();
   },
 
   // ---------- Temporales ----------

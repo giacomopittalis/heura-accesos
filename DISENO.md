@@ -36,7 +36,7 @@ leerMeta(k) / guardarMeta(k, v)            // datos técnicos sin cifrar
 leerConfig() / guardarConfig(c)            // ajustes cifrados: servicio activo, nombre del voluntario
 personas.todas() / personas.sustituirMaestra(lista)
 temporales.todos() / .guardar(t) / .siguienteId()
-fichajes.todos() / .anadir(f) / .actualizar(f)
+fichajes.todos() / .anadir(f) / .actualizar(f) / .actualizarVarios(lista)
 fichajes.consultar({desde, hasta, servicio, personaId}) / .reasignar(idTmp, idDef)
 exportarTodo() / importarTodo(datos) / borrarTodo()
 ```
@@ -160,3 +160,13 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 - **La fecha de nacimiento tampoco rechaza filas.** Un año de 2 cifras se completa como 19xx o 20xx, sin pasar del año actual. Cualquier otra fecha imposible (año de 1, 3 o 5 cifras, «Invalid DateTime»…) se importa sin fecha.
 - Las filas desplazadas por un «;» se siguen recolocando, pero **sin avisar**: el aviso asustaba y no hacía falta hacer nada.
 - Con el CSV real, las únicas causas de error que quedan son: falta el ID, ID repetido, falta el nombre o la fila no tiene columnas suficientes.
+
+## Cambios posteriores (31/10/2026, v1.3.0): cerrar el día y exportación final
+
+- Nueva pestaña **Coordinación → Cerrar el día**. Muestra el resumen del día: accesos y personas distintas por servicio, Baja, repetidos, anulados y temporales nuevos.
+- **Cerrar el día** marca todos sus registros con `consolidado: true`, `consolidadoEn` y `consolidadoPor`. Los registros cerrados no se pueden corregir ni anular. Si después entra alguien más ese mismo día, el día vuelve a quedar pendiente solo con lo nuevo.
+- **Exportación final**, con dos botones separados, porque Chrome puede bloquear dos descargas seguidas:
+  - CSV del día con la información mínima y la columna `CERRADO`;
+  - copia completa cifrada, que vuelve a pedir el PIN de coordinación.
+- La pantalla de inicio avisa de los días anteriores con registros sin cerrar.
+- `Repositorio`: nuevo método `fichajes.actualizarVarios(lista)`.

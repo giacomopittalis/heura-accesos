@@ -12,6 +12,10 @@
 - Hecho: v1.2.0. **Cambia el formato de entrada del encargo:** ahora es el export completo de contactos de
   ClinicCloud (42 columnas); `TIPO` decide (`Paciente` = usuario, `Otros` = voluntario). Solo se guardan
   ID, estado, nombre, apellidos, sexo, fecha, documento y tipo. ~2.642 contactos reales: rendimiento medido.
+- Hecho: v1.3.0. **Cerrar el día** (consolidación de registros) y **exportación final** (CSV del día y
+  copia cifrada). Guía de prueba para la dirección en `PRUEBA-MVP.html` (también en el zip).
+- Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad
+  propuestas (lista cifrada, PIN más largos, quitar la entrada con el PIN de coordinación en el bloqueo).
 - La persona responsable pegó en el chat una fila real (sus propios datos) para mostrar el formato:
   no copiarla nunca a ficheros ni pruebas.
 - **Siguiente:** probarlo en una tablet Android real y publicarlo en GitHub Pages.
