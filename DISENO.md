@@ -32,10 +32,12 @@ Todo asíncrono y en términos del dominio, sin nada propio de IndexedDB:
 
 ```js
 abrir(clave) / cerrar()
-leerMeta(k) / guardarMeta(k, v)
+leerMeta(k) / guardarMeta(k, v)            // datos técnicos sin cifrar
+leerConfig() / guardarConfig(c)            // ajustes cifrados: servicio activo, nombre del voluntario
 personas.todas() / personas.sustituirMaestra(lista)
 temporales.todos() / .guardar(t) / .siguienteId()
-fichajes.anadir(f) / .consultar({desde, hasta, servicio, personaId}) / .reasignar(idTmp, idDef)
+fichajes.todos() / .anadir(f) / .actualizar(f)
+fichajes.consultar({desde, hasta, servicio, personaId}) / .reasignar(idTmp, idDef)
 exportarTodo() / importarTodo(datos) / borrarTodo()
 ```
 
@@ -80,7 +82,8 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 - Esa clave se guarda protegida con otra derivada del **PIN de acceso** (PBKDF2, salt aleatorio en local).
 - También se guarda, por separado, protegida con otra derivada del **PIN de coordinación**.
 - Ventajas: cambiar un PIN no obliga a volver a cifrar todos los datos, y la clave solo vive en memoria.
-- A partir del intento fallido 10, espera creciente entre intentos.
+- A partir del intento fallido 10, espera creciente entre intentos (30 s, 1 min, 2 min… hasta 1 h).
+- En la pantalla de desbloqueo también se acepta el PIN de coordinación, que lleva directamente a Ajustes. Así, si se olvida el PIN de acceso, se puede cambiar.
 
 ### Copia de seguridad
 

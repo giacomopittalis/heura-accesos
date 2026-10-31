@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f6f6a">
+<title>Heura Accesos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root {
+  --primario: #2f6f6a; --merienda: #a5520a; --ducha: #1f5fa8;
+  --ok: #1e7d32; --aviso: #b85c00; --peligro: #b3261e;
+  --fondo: #f5f5f2; --texto: #1c1c1c; --suave: #5f6368; --borde: #d0d0cc; --radio: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fondo); color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.4;
+  -webkit-tap-highlight-color: transparent; }
+#app { max-width: 920px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 1.6rem; margin: .2em 0 .6em; }
+h2 { font-size: 1.3rem; margin: 1em 0 .5em; }
+p { margin: .5em 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 56px;
+  padding: 10px 20px; border-radius: var(--radio); border: 2px solid var(--primario); background: #fff;
+  color: var(--primario); font: inherit; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+  touch-action: manipulation; text-align: center; }
+.btn.primario { background: var(--primario); color: #fff; }
+.btn.grande { min-height: 84px; font-size: 1.4rem; width: 100%; }
+.btn.bloque { width: 100%; }
+.btn.peligro { border-color: var(--peligro); color: var(--peligro); }
+.btn.peligro.primario { background: var(--peligro); color: #fff; }
+.btn.aviso.primario { background: var(--aviso); border-color: var(--aviso); color: #fff; }
+.btn:disabled { opacity: .5; cursor: default; }
+.mini { min-height: 40px; padding: 4px 10px; font-size: .9rem; }
+.servicios { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.btn-servicio { min-height: 170px; font-size: 2rem; font-weight: 800; border-radius: 20px; color: #fff; border: none; cursor: pointer; font-family: inherit; touch-action: manipulation; }
+.btn-servicio.MERIENDA, .barra.MERIENDA { background: var(--merienda); }
+.btn-servicio.DUCHA, .barra.DUCHA { background: var(--ducha); }
+.btn-servicio.activo { outline: 6px solid #111; outline-offset: 3px; }
+.caja { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px 16px; margin: 12px 0; }
+.caja.aviso { border-color: var(--aviso); background: #fff4e5; }
+.caja.peligro { border-color: var(--peligro); background: #fdecea; }
+.caja.info { border-color: #b9d8d4; background: #eef6f5; }
+.caja.ok { border-color: var(--ok); background: #e8f5e9; }
+label { display: block; font-weight: 600; margin: 14px 0 4px; }
+input[type=text], input[type=password], input[type=search], input[type=date], select, textarea {
+  width: 100%; font: inherit; font-size: 1.15rem; padding: 14px; border: 2px solid var(--borde);
+  border-radius: 12px; background: #fff; color: inherit; }
+textarea { min-height: 90px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primario); }
+.barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--radio); color: #fff; margin-bottom: 12px; }
+.barra .servicio { font-size: 1.7rem; font-weight: 800; flex: 1; }
+.barra .quien { opacity: .9; }
+.barra .btn { min-height: 48px; background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.75); }
+#q { font-size: 1.5rem; padding: 18px; }
+.resultados { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.resultado { display: block; width: 100%; text-align: left; background: #fff; border: 2px solid var(--borde);
+  border-radius: var(--radio); padding: 14px 16px; font: inherit; font-size: 1.2rem; cursor: pointer; min-height: 64px; color: inherit; }
+.resultado:active, .resultado:focus { border-color: var(--primario); background: #eef6f5; outline: none; }
+.res-nombre { display: block; font-weight: 700; }
+.res-detalle { color: var(--suave); font-size: 1rem; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .85rem; font-weight: 700; margin: 0 0 0 6px; }
+.tag.tmp { background: #e8eaf6; color: #283593; }
+.tag.baja { background: #fdecea; color: var(--peligro); }
+.tag.av { background: #fff4e5; color: var(--aviso); }
+.tag.gris { background: #eee; color: #555; }
+.vacio { color: var(--suave); padding: 12px 4px; }
+.ficha { background: #fff; border: 3px solid var(--primario); border-radius: 18px; padding: 20px; margin-top: 12px; }
+.ficha .nombre { font-size: 1.7rem; font-weight: 800; }
+.ficha .btn.grande { margin-top: 14px; }
+.pin-puntos { font-size: 2.2rem; letter-spacing: .3em; min-height: 1.6em; text-align: center; }
+.teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 360px; margin: 0 auto; }
+.tecla { min-height: 72px; font: inherit; font-size: 1.8rem; font-weight: 700; border-radius: 16px; border: 2px solid var(--borde); background: #fff; cursor: pointer; color: inherit; touch-action: manipulation; }
+.tecla:active { background: #eef6f5; }
+.tecla.ok { background: var(--primario); color: #fff; border-color: var(--primario); font-size: 1.2rem; }
+.tecla.borrar { font-size: 1.05rem; }
+.tecla:disabled { opacity: .4; }
+.error { color: var(--peligro); font-weight: 600; min-height: 1.4em; }
+.centrado { text-align: center; }
+.suave { color: var(--suave); }
+.pequeno { font-size: .9rem; }
+#modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal-caja { background: #fff; border-radius: 18px; padding: 20px; width: 100%; max-width: 580px; max-height: 94vh; overflow: auto; }
+.modal-caja h2 { margin-top: 0; }
+.modal-cuerpo p { white-space: pre-line; }
+.modal-botones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.modal-botones .btn { flex: 1 1 auto; }
+#confirmacion { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; z-index: 60; text-align: center; padding: 24px; }
+#confirmacion.ok { background: var(--ok); }
+#confirmacion.aviso { background: var(--aviso); }
+#confirmacion.neutro { background: #444; }
+.conf-icono { font-size: 6rem; line-height: 1; font-weight: 800; }
+.conf-titulo { font-size: 2.2rem; font-weight: 800; margin: .3em 0; }
+.conf-detalle { font-size: 1.35rem; }
+#confirmacion .btn { margin-top: 28px; background: transparent; color: #fff; border-color: #fff; min-width: 220px; }
+#modal[hidden], #confirmacion[hidden], #aviso-version[hidden] { display: none; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs .btn { min-height: 48px; padding: 8px 14px; }
+.tabs .btn.activo { background: var(--primario); color: #fff; }
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
+th, td { border-bottom: 1px solid var(--borde); padding: 8px 6px; text-align: left; vertical-align: top; }
+th { background: #f0f0ec; }
+td.num, th.num { text-align: right; }
+tr.anulado td { color: #999; text-decoration: line-through; }
+tr.anulado td:last-child, tr.anulado td:nth-last-child(2) { text-decoration: none; }
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; }
+.fila { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.segmentado { display: flex; gap: 8px; }
+.segmentado .btn { flex: 1; }
+.segmentado .btn.activo { background: var(--primario); color: #fff; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-weight: 600; cursor: pointer; }
+.check input { width: 28px; height: 28px; flex: none; margin: 0; }
+.propuesta { border-top: 1px solid var(--borde); padding: 10px 0; }
+#aviso-version { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #222; color: #fff; padding: 12px 16px; border-radius: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; z-index: 70; }
+#aviso-version .btn { min-height: 44px; }
+.pie-aviso { margin-top: 28px; font-size: .9rem; color: var(--suave); border-top: 1px solid var(--borde); padding-top: 12px; }
+ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
+@media (max-width: 560px) {
+  html, body { font-size: 17px; }
+  .btn-servicio { min-height: 120px; font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" hidden></div>
+<div id="confirmacion" hidden></div>
+<div id="aviso-version" hidden></div>
+<noscript>Esta aplicación necesita JavaScript.</noscript>
+<script>
+'use strict';
+
+const VERSION_APP = '1.0.0';
+
+/* =====================================================================
+   TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
+   copiar el bloque "es" como "ca", traducirlo y cambiar IDIOMA.
+   ===================================================================== */
+const TEXTOS = {
+  es: {
+    app_nombre: 'Heura Accesos',
+    aceptar: 'Aceptar', cancelar: 'Cancelar', volver: 'Volver', cerrar: 'Cerrar', guardar: 'Guardar',
+    continuar: 'Continuar', bloquear: 'Bloquear', cargando: 'Un momento…',
+    error_generico: 'Ha ocurrido un error: {msg}',
+    error_sin_https: 'Esta app necesita abrirse por HTTPS (o en localhost). Ábrela desde la dirección de GitHub Pages.',
+    error_sin_indexeddb: 'Este navegador no permite guardar datos. Usa Chrome normal, no en modo incógnito.',
+
+    conf_titulo: 'Configuración inicial',
+    conf_intro: 'Vas a crear dos PIN. El PIN de acceso lo usan los voluntarios para abrir la app. El PIN de coordinación sirve para importar, exportar, consultar el histórico, hacer copias y cambiar ajustes.',
+    conf_aviso: 'IMPORTANTE: si se olvidan los PIN, los datos NO se pueden recuperar de ninguna manera. Nadie puede recuperarlos, tampoco quien hizo la app. Apuntadlos en un lugar seguro y haced copias de seguridad a menudo.',
+    conf_restaurar_nota: '¿Vienes de otro dispositivo? Crea los PIN y después restaura la copia desde Coordinación → Copias.',
+    conf_pin_acceso: 'PIN de acceso (de 6 a 12 dígitos)',
+    conf_pin_acceso2: 'Repite el PIN de acceso',
+    conf_pin_coord: 'PIN de coordinación (de 6 a 12 dígitos, distinto del de acceso)',
+    conf_pin_coord2: 'Repite el PIN de coordinación',
+    conf_entiendo: 'Entiendo que si se olvidan los PIN se pierden todos los datos.',
+    conf_crear: 'Crear y empezar',
+    conf_creando: 'Preparando el cifrado…',
+    conf_error_entiendo: 'Marca la casilla para confirmar que lo has entendido.',
+    pin_error_formato: 'El PIN debe tener entre 6 y 12 dígitos, solo números.',
+    pin_error_no_coinciden: 'Los dos PIN no coinciden.',
+    pin_error_iguales: 'El PIN de coordinación debe ser distinto del de acceso.',
+
+    desb_titulo: 'Introduce el PIN de acceso',
+    desb_incorrecto: 'PIN incorrecto. Intentos fallidos: {n}.',
+    desb_espera: 'Demasiados intentos fallidos. Espera {s} segundos.',
+    desb_minimo: 'El PIN tiene al menos 6 dígitos.',
+    desb_comprobando: 'Comprobando…',
+    tecla_borrar: 'Borrar', tecla_ok: 'Entrar',
+    bloqueado_inactividad: 'Se ha bloqueado tras 5 minutos sin uso.',
+
+    inicio_servicio: '¿Qué servicio vas a registrar?',
+    servicio_MERIENDA: 'MERIENDA', servicio_DUCHA: 'DUCHA',
+    inicio_voluntario: 'Tu nombre (opcional, se recuerda en este dispositivo)',
+    inicio_voluntario_ph: 'Nombre del voluntario o voluntaria',
+    inicio_coordinacion: 'Coordinación',
+    inicio_aviso_copia: 'Hace {d} días que no se hace una copia de seguridad.',
+    inicio_aviso_copia_nunca: 'Todavía no se ha hecho ninguna copia de seguridad.',
+    inicio_hacer_copia: 'Hacer copia ahora',
+    inicio_sin_lista: 'Todavía no hay lista de personas. Coordinación debe importar el CSV de ClinicCloud.',
+    aviso_borrado_chrome: 'Atención: borrar los datos de Chrome o desinstalar la app elimina toda la información que no esté guardada en una copia de seguridad.',
+
+    busq_cambiar: 'Cambiar servicio',
+    busq_placeholder: 'Nombre, apellidos o documento',
+    busq_sin_resultados: 'No se ha encontrado a nadie.',
+    busq_no_esta: 'No está en la lista',
+    etiqueta_temporal: 'Temporal',
+    etiqueta_baja: 'Baja',
+    nacido: 'Nac. {a}', nacido_desconocido: 'Nac. ?',
+    doc: 'Doc. {d}', sin_doc: 'Sin documento',
+
+    ficha_registrar: 'Registrar entrada en {s}',
+    ficha_registrar_otra: 'Sí, registrar otra vez',
+    ficha_ya_fichado: 'Ya se registró hoy en {s} a las {h}. ¿Registrar otra vez?',
+    ficha_baja: 'La ficha está de Baja. Se registra igualmente y se marca para revisar.',
+    ficha_temporal: 'Registro temporal, pendiente de alta en ClinicCloud.',
+    ok_registrado: 'Registrado',
+    ok_revisar: 'Registrado · revisar estado (Baja)',
+    ok_repetido: 'Segunda vez hoy en este servicio.',
+    ok_deshacer: 'Deshacer',
+    ok_deshecho: 'Registro deshecho',
+    motivo_deshecho: 'Deshecho en la puerta',
+
+    alta_titulo: 'Persona que no está en la lista',
+    alta_nombre: 'Nombre *', alta_apellidos: 'Apellidos *', alta_sexo: 'Sexo',
+    alta_fnac: 'Fecha de nacimiento (dd/mm/aaaa)', alta_documento: 'Documento (DNI, NIE o pasaporte)',
+    alta_obs: 'Observaciones',
+    sexo_M: 'M', sexo_F: 'F', sexo_vacio: 'Sin indicar',
+    alta_error_oblig: 'El nombre y los apellidos son obligatorios.',
+    alta_error_fecha: 'La fecha debe tener el formato dd/mm/aaaa.',
+    alta_parecidas: '¿Es alguna de estas personas?',
+    alta_parecidas_intro: 'Antes de crear un registro nuevo, comprueba que no esté ya en la lista.',
+    alta_ninguna_parecida: 'No hay nadie parecido en la lista.',
+    alta_es_esta: 'Es esta persona',
+    alta_nueva: 'No, es una persona nueva: guardar y registrar',
+    alta_editar: 'Volver al formulario',
+
+    coord_pin: 'PIN de coordinación',
+    coord_pin_incorrecto: 'PIN incorrecto. Intentos fallidos: {n}.',
+    coord_titulo: 'Coordinación',
+    coord_salir: 'Salir',
+    tab_importar: 'Importar CSV', tab_fichajes: 'Fichajes', tab_temporales: 'Temporales',
+    tab_copias: 'Copias', tab_ajustes: 'Ajustes',
+
+    imp_intro: 'Elige el CSV exportado de ClinicCloud. Se lee en este dispositivo y no se envía a ningún sitio. Sustituye la lista de personas, pero nunca borra los fichajes.',
+    imp_elegir: 'Elegir fichero CSV',
+    imp_analizando: 'Leyendo el fichero…',
+    imp_resumen_previo: 'Resumen del fichero «{f}»',
+    imp_cargados: 'Personas usuarias: {n}',
+    imp_voluntarios: 'Voluntarios excluidos: {n}',
+    imp_errores: 'Filas con errores (no se importan): {n}',
+    imp_codificacion: 'Codificación detectada: {c}',
+    imp_sustituira: 'Se sustituirá la lista actual ({n} personas). Los fichajes no se tocan.',
+    imp_confirmar: 'Importar ahora',
+    imp_hecho: 'Importación hecha',
+    imp_archivadas: 'Personas que ya no están en el fichero (se guarda solo su nombre porque tienen fichajes): {n}',
+    imp_error_columnas: 'Al fichero le faltan columnas obligatorias: {c}',
+    imp_error_vacio: 'El fichero está vacío o no tiene filas de datos.',
+    imp_linea: 'Línea {l}: {m}',
+    imp_err_id: 'falta IDCONTACTO', imp_err_id_dup: 'IDCONTACTO repetido ({v})',
+    imp_err_nombre: 'falta el nombre', imp_err_estado: 'ESTADO no válido («{v}»)',
+    imp_err_fecha: 'fecha de nacimiento no válida («{v}»)', imp_err_columnas: 'faltan columnas en la fila',
+    imp_mas_errores: '… y {n} más.',
+
+    conc_titulo: 'Conciliación de registros temporales',
+    conc_intro: 'Estas personas nuevas del fichero se parecen a registros temporales. Marca las que sean la misma persona: sus fichajes pasarán al IDCONTACTO definitivo.',
+    conc_ninguna: 'No hay registros temporales que coincidan con personas nuevas del fichero.',
+    conc_misma_fecha: 'Misma fecha de nacimiento',
+    conc_mismo_doc: 'Mismo documento',
+    conc_sin_fecha: 'Falta la fecha de nacimiento en uno de los dos: compruébalo bien',
+    conc_fusionar: 'Fusionar las marcadas',
+    conc_hecho: 'Fusionados: {n}. Fichajes trasladados: {f}.',
+
+    fich_desde: 'Desde', fich_hasta: 'Hasta', fich_servicio: 'Servicio', fich_todos: 'Todos',
+    fich_persona: 'Persona (nombre o ID)', fich_anulados: 'Mostrar anulados',
+    fich_totales: 'Totales por día', fich_dia: 'Día', fich_total: 'Total',
+    fich_lista: 'Fichajes ({n})', fich_ninguno: 'No hay fichajes con estos filtros.',
+    fich_mostrando: 'Se muestran los {n} más recientes. Exporta a CSV para verlos todos.',
+    col_fecha: 'Fecha', col_hora: 'Hora', col_servicio: 'Servicio', col_persona: 'Persona',
+    col_voluntario: 'Voluntario', col_avisos: 'Avisos',
+    aviso_revisar: 'Revisar estado', aviso_repetido: 'Repetido', aviso_anulado: 'Anulado', aviso_era: 'Antes {id}',
+    fich_exportar: 'Exportar a CSV', fich_anular: 'Anular', fich_corregir: 'Corregir',
+    fich_anular_titulo: '¿Anular este fichaje?',
+    fich_anular_texto: 'Quedará marcado como anulado; no se borra.',
+    fich_motivo: 'Motivo (opcional)',
+    fich_corregir_titulo: 'Corregir fichaje',
+    fich_corregir_persona: 'Cambiar la persona (busca por nombre o documento)',
+    fich_persona_actual: 'Persona: {p}',
+    fich_persona_nueva: 'Nueva persona: {p}',
+    fich_cambios: 'Cambios: {c}',
+    persona_desconocida: 'ID {id} (sin datos)',
+    cambio_servicio: 'servicio {a} → {b}',
+    cambio_persona: 'persona {a} → {b}',
+    cambio_anulado: 'anulado',
+
+    tmp_titulo: 'Registros temporales pendientes de alta en ClinicCloud ({n})',
+    tmp_ninguno: 'No hay registros temporales pendientes.',
+    tmp_exportar: 'Exportar a CSV para ClinicCloud',
+    tmp_creado: 'Creado el {f} por {v}', tmp_fichajes: 'Fichajes: {n}',
+    tmp_fusionados: 'Ya fusionados con su ficha definitiva: {n}',
+    tmp_aviso_export: 'Este fichero contiene datos personales completos. Guárdalo con cuidado y bórralo después de dar de alta a las personas.',
+
+    copia_ultima: 'Última copia: {f}', copia_nunca: 'nunca',
+    copia_intro: 'La copia contiene todos los datos (personas, temporales y fichajes), cifrados con el PIN de coordinación. Guárdala fuera de la tablet, por ejemplo en un USB o en la cuenta de la asociación.',
+    copia_exportar: 'Exportar copia completa',
+    copia_pin: 'Confirma el PIN de coordinación para cifrar la copia',
+    copia_hecha: 'Copia descargada. Guárdala en un lugar seguro fuera de este dispositivo.',
+    copia_restaurar: 'Restaurar una copia',
+    copia_restaurar_intro: 'Restaurar sustituye TODOS los datos de este dispositivo por los de la copia. Se pedirá el PIN de coordinación con el que se hizo la copia.',
+    copia_elegir: 'Elegir fichero de copia (.heura)',
+    copia_pin_copia: 'PIN de coordinación de la copia',
+    copia_formato: 'El fichero no es una copia de Heura Accesos.',
+    copia_pin_mal: 'PIN incorrecto o fichero dañado.',
+    copia_contenido: 'Copia del {f}: {p} personas, {t} temporales y {n} fichajes.',
+    copia_conf1: 'Se borrarán todos los datos actuales de este dispositivo y se sustituirán por los de la copia. ¿Seguir?',
+    copia_conf2: 'Segunda confirmación: ¿seguro que quieres sustituirlo todo?',
+    copia_restaurar_si: 'Sí, sustituir',
+    copia_restaurada: 'Copia restaurada.',
+
+    aj_persistente: 'Almacenamiento persistente',
+    aj_concedido: 'Concedido: Chrome no borrará los datos por falta de espacio.',
+    aj_no_concedido: 'No concedido: Chrome podría borrar los datos si le falta espacio. Instalar la app suele solucionarlo.',
+    aj_no_disponible: 'Este navegador no permite pedirlo.',
+    aj_solicitar: 'Solicitarlo otra vez',
+    aj_pines: 'PIN',
+    aj_cambiar_acceso: 'Cambiar PIN de acceso', aj_cambiar_coord: 'Cambiar PIN de coordinación',
+    aj_nuevo_pin: 'Nuevo PIN (de 6 a 12 dígitos)', aj_repite_pin: 'Repite el nuevo PIN',
+    aj_pin_cambiado: 'PIN cambiado.',
+    aj_coord_aviso: 'Las copias ya hechas se siguen abriendo con el PIN de coordinación antiguo.',
+    aj_datos: 'Datos en este dispositivo',
+    aj_resumen: '{p} personas, {t} temporales pendientes y {f} fichajes.',
+    aj_version: 'Versión de la app: {v}',
+    aj_borrar: 'Borrar todos los datos de este dispositivo',
+    aj_borrar_intro: 'Elimina personas, temporales, fichajes, PIN y ajustes. No se puede deshacer.',
+    aj_borrar_conf1: '¿Borrar TODOS los datos de este dispositivo? Lo que no esté en una copia se pierde para siempre.',
+    aj_borrar_conf2: 'Para confirmar, escribe BORRAR en mayúsculas:',
+    aj_borrar_palabra: 'BORRAR',
+    aj_borrar_si: 'Borrar todo',
+
+    version_nueva: 'Hay una versión nueva de la app.', version_recargar: 'Actualizar',
+  },
+};
+let IDIOMA = 'es';
+function T(clave, p) {
+  let s = (TEXTOS[IDIOMA] && TEXTOS[IDIOMA][clave]) ?? TEXTOS.es[clave] ?? clave;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (p[k] ?? m));
+  return s;
+}
+
+/* =====================================================================
+   Util — texto, fechas, CSV, descargas
+   ===================================================================== */
+const Util = {
+  esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  },
+  // Minúsculas, sin acentos ni signos; guiones y apóstrofos pasan a ser espacios.
+  normalizar(s) {
+    return String(s ?? '').replace(/·/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/æ/g, 'ae')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  },
+  palabras(s) { return Util.normalizar(s).split(' ').filter(Boolean); },
+  // Forma "fonética" simple para acercar variantes de transcripción
+  // (Mohamed/Mohammed/Muhammad, Youssef/Yusuf/Youssouf…).
+  fonetico(w) {
+    return w.replace(/ph/g, 'f').replace(/kh/g, 'j').replace(/sch/g, 'x').replace(/sh/g, 'x').replace(/ch/g, 'x')
+      .replace(/ou/g, 'u').replace(/oo/g, 'u').replace(/w/g, 'u').replace(/y/g, 'i').replace(/h/g, '')
+      .replace(/q/g, 'k').replace(/c(?=[ei])/g, 's').replace(/c/g, 'k').replace(/z/g, 's').replace(/v/g, 'b')
+      .replace(/g(?=[ei])/g, 'j').replace(/o/g, 'u').replace(/e/g, 'i')
+      .replace(/(.)\1+/g, '$1');
+  },
+  // Distancia de edición (con transposiciones). Devuelve max+1 si se pasa de max.
+  osa(a, b, max) {
+    if (a === b) return 0;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    let prev2 = null, prev = Array.from({ length: lb + 1 }, (_, j) => j);
+    for (let i = 1; i <= la; i++) {
+      const cur = [i];
+      let minFila = i;
+      for (let j = 1; j <= lb; j++) {
+        const coste = a[i - 1] === b[j - 1] ? 0 : 1;
+        let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + coste);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+        cur[j] = v;
+        if (v < minFila) minFila = v;
+      }
+      if (minFila > max) return max + 1;
+      prev2 = prev; prev = cur;
+    }
+    return Math.min(prev[lb], max + 1);
+  },
+  docNorm(s) { return String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); },
+  colaDoc(doc) {
+    const d = Util.docNorm(doc);
+    return d ? '···' + d.slice(-3) : '';
+  },
+  // "dd/mm/aaaa" → "aaaa-mm-dd"; '' → null; formato inválido → undefined
+  fechaDMYaISO(s) {
+    s = String(s ?? '').trim();
+    if (!s) return null;
+    const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (!m) return undefined;
+    const d = +m[1], mes = +m[2], a = +m[3];
+    const f = new Date(a, mes - 1, d);
+    if (f.getFullYear() !== a || f.getMonth() !== mes - 1 || f.getDate() !== d || a < 1900 || a > 2100) return undefined;
+    return `${a}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  },
+  isoADMY(iso) {
+    if (!iso) return '';
+    const [a, m, d] = iso.slice(0, 10).split('-');
+    return `${d}/${m}/${a}`;
+  },
+  diaLocal(f = new Date()) {
+    return `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+  },
+  sumarDias(dia, n) {
+    const [a, m, d] = dia.split('-').map(Number);
+    return Util.diaLocal(new Date(a, m - 1, d + n));
+  },
+  hora(iso) {
+    const f = new Date(iso);
+    return `${String(f.getHours()).padStart(2, '0')}:${String(f.getMinutes()).padStart(2, '0')}`;
+  },
+  fechaHora(iso) { return iso ? `${Util.isoADMY(Util.diaLocal(new Date(iso)))} ${Util.hora(iso)}` : ''; },
+  anio(iso) { return iso ? iso.slice(0, 4) : ''; },
+  // UTF-8 si es válido; si no, Windows-1252 (export típico de Excel/ClinicCloud en Windows)
+  decodificar(buffer) {
+    try { return { texto: new TextDecoder('utf-8', { fatal: true }).decode(buffer), codificacion: 'UTF-8' }; }
+    catch { return { texto: new TextDecoder('windows-1252').decode(buffer), codificacion: 'Windows-1252' }; }
+  },
+  parsearCSV(texto, sep = ';') {
+    const filas = [];
+    let campo = '', fila = [], enComillas = false, linea = 1, inicio = 1;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto[i];
+      if (enComillas) {
+        if (c === '"') {
+          if (texto[i + 1] === '"') { campo += '"'; i++; } else enComillas = false;
+        } else {
+          if (c === '\n') linea++;
+          campo += c;
+        }
+      } else if (c === '"') enComillas = true;
+      else if (c === sep) { fila.push(campo); campo = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && texto[i + 1] === '\n') i++;
+        fila.push(campo); filas.push({ campos: fila, linea: inicio });
+        fila = []; campo = ''; linea++; inicio = linea;
+      } else campo += c;
+    }
+    if (campo !== '' || fila.length) { fila.push(campo); filas.push({ campos: fila, linea: inicio }); }
+    return filas.filter(f => f.campos.some(c => c.trim() !== ''));
+  },
+  csvCampo(v) {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;  // evita fórmulas al abrir en Excel
+    return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  },
+  generarCSV(cabecera, filas) {
+    return '﻿' + [cabecera, ...filas].map(f => f.map(Util.csvCampo).join(';')).join('\r\n') + '\r\n';
+  },
+  descargar(nombre, contenido, tipo = 'text/csv;charset=utf-8') {
+    const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+    const a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  },
+  b64(bytes) {
+    let s = '';
+    const b = new Uint8Array(bytes);
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  },
+  deB64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); },
+};
+const esc = Util.esc;
+const $ = (sel, raiz = document) => raiz.querySelector(sel);
+const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
+
+/* =====================================================================
+   Cripto — PBKDF2 + AES-GCM (Web Crypto)
+   ===================================================================== */
+const Cripto = {
+  ITERACIONES: 210000,
+  aleatorio(n) { return crypto.getRandomValues(new Uint8Array(n)); },
+  async derivar(pin, salt, iteraciones) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iteraciones, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  },
+  // Clave de datos aleatoria. Exportable solo para poder protegerla con un PIN nuevo.
+  nuevaClaveDatos() { return crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); },
+  async cifrar(clave, bytes) {
+    const iv = Cripto.aleatorio(12);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, clave, bytes));
+    return { iv, ct };
+  },
+  async descifrar(clave, iv, ct) {
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, clave, ct));
+  },
+  cifrarJSON(clave, obj) { return Cripto.cifrar(clave, new TextEncoder().encode(JSON.stringify(obj))); },
+  async descifrarJSON(clave, iv, ct) { return JSON.parse(new TextDecoder().decode(await Cripto.descifrar(clave, iv, ct))); },
+  // Guarda la clave de datos cifrada con una clave derivada del PIN.
+  async protegerClave(claveDatos, pin) {
+    const salt = Cripto.aleatorio(16);
+    const k = await Cripto.derivar(pin, salt, Cripto.ITERACIONES);
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', claveDatos));
+    const { iv, ct } = await Cripto.cifrar(k, raw);
+    raw.fill(0);
+    return { salt, iteraciones: Cripto.ITERACIONES, iv, ct };
+  },
+  // Devuelve la clave de datos, o null si el PIN no es correcto.
+  async recuperarClave(prot, pin) {
+    if (!prot) return null;
+    const k = await Cripto.derivar(pin, prot.salt, prot.iteraciones);
+    let raw;
+    try { raw = await Cripto.descifrar(k, prot.iv, prot.ct); } catch { return null; }
+    const clave = await crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt', 'decrypt']);
+    raw.fill(0);
+    return clave;
+  },
+  async cifrarCopia(datos, pin) {
+    const salt = Cripto.aleatorio(16);
+    const k = await Cripto.derivar(pin, salt, Cripto.ITERACIONES);
+    const { iv, ct } = await Cripto.cifrarJSON(k, datos);
+    return JSON.stringify({
+      formato: 'heura-accesos-copia', version: 1, creada: new Date().toISOString(),
+      salt: Util.b64(salt), iteraciones: Cripto.ITERACIONES, iv: Util.b64(iv), datos: Util.b64(ct),
+    });
+  },
+  // Lanza Error('formato') o Error('pin').
+  async descifrarCopia(texto, pin) {
+    let c;
+    try { c = JSON.parse(texto); } catch { throw new Error('formato'); }
+    if (!c || c.formato !== 'heura-accesos-copia' || !c.salt || !c.datos) throw new Error('formato');
+    const k = await Cripto.derivar(pin, Util.deB64(c.salt), c.iteraciones);
+    try { return { creada: c.creada, datos: await Cripto.descifrarJSON(k, Util.deB64(c.iv), Util.deB64(c.datos)) }; }
+    catch { throw new Error('pin'); }
+  },
+};
+
+/* =====================================================================
+   Repositorio — interfaz única de almacenamiento.
+   Cualquier implementación (IndexedDB hoy, Google Sheets mañana) debe
+   ofrecer exactamente estos métodos, todos asíncronos:
+     abrir(clave) / cerrar()
+     leerMeta(k) / guardarMeta(k, v)          (datos técnicos sin cifrar)
+     leerConfig() / guardarConfig(c)          (ajustes cifrados: servicio, voluntario)
+     personas.todas() / personas.sustituirMaestra(lista)
+     temporales.todos() / temporales.guardar(t) / temporales.siguienteId()
+     fichajes.todos() / fichajes.anadir(f) / fichajes.actualizar(f)
+     fichajes.consultar({desde, hasta, servicio, personaId}) / fichajes.reasignar(idTmp, idDef)
+     exportarTodo() / importarTodo(datos) / borrarTodo()
+   ===================================================================== */
+class RepositorioIndexedDB {
+  constructor(nombre = 'heura-accesos') {
+    this.nombre = nombre;
+    this.db = null;
+    this.clave = null;
+    this.personas = {
+      todas: () => this._descifrarTodos('personas'),
+      sustituirMaestra: async lista => this._poner('personas', await this._cifrarVarios(lista), true),
+    };
+    this.temporales = {
+      todos: () => this._descifrarTodos('temporales'),
+      guardar: async t => this._poner('temporales', [await this._cifrarReg(t)]),
+      siguienteId: async () => {
+        const n = ((await this.leerMeta('contadorTmp')) || 0) + 1;
+        await this.guardarMeta('contadorTmp', n);
+        return 'TMP-' + String(n).padStart(4, '0');
+      },
+    };
+    this.fichajes = {
+      todos: () => this._descifrarTodos('fichajes'),
+      anadir: async f => this._poner('fichajes', [await this._cifrarReg(f)]),
+      actualizar: async f => this._poner('fichajes', [await this._cifrarReg(f)]),
+      consultar: async ({ desde, hasta, servicio, personaId } = {}) =>
+        (await this._descifrarTodos('fichajes')).filter(f =>
+          (!desde || f.dia >= desde) && (!hasta || f.dia <= hasta) &&
+          (!servicio || f.servicio === servicio) && (!personaId || f.personaId === personaId)),
+      reasignar: async (idTmp, idDef) => {
+        const afectados = (await this._descifrarTodos('fichajes')).filter(f => f.personaId === idTmp);
+        for (const f of afectados) { f.personaId = idDef; f.idOriginal = idTmp; }
+        await this._poner('fichajes', await this._cifrarVarios(afectados));
+        return afectados.length;
+      },
+    };
+  }
+
+  async conectar() {
+    if (this.db) return;
+    this.db = await new Promise((res, rej) => {
+      const r = indexedDB.open(this.nombre, 1);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        for (const s of ['personas', 'temporales', 'fichajes']) db.createObjectStore(s, { keyPath: 'id' });
+        db.createObjectStore('meta', { keyPath: 'k' });
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    this.db.onversionchange = () => { this.db.close(); this.db = null; };
+  }
+  abrir(clave) { this.clave = clave; }
+  cerrar() { this.clave = null; }
+
+  _req(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  async _leer(store, k) { await this.conectar(); return this._req(this.db.transaction(store).objectStore(store).get(k)); }
+  async _todos(store) { await this.conectar(); return this._req(this.db.transaction(store).objectStore(store).getAll()); }
+  // Todo se cifra ANTES de abrir la transacción (IndexedDB la cierra si se espera a otra cosa).
+  async _poner(store, registros, vaciar = false) {
+    await this.conectar();
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      const os = tx.objectStore(store);
+      if (vaciar) os.clear();
+      for (const r of registros) os.put(r);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error || new Error('abort'));
+    });
+  }
+  _exigirClave() { if (!this.clave) throw new Error('bloqueado'); }
+  async _cifrarReg(obj) {
+    this._exigirClave();
+    const { iv, ct } = await Cripto.cifrarJSON(this.clave, obj);
+    return { id: obj.id, iv, ct };
+  }
+  _cifrarVarios(lista) { return Promise.all(lista.map(o => this._cifrarReg(o))); }
+  async _descifrarTodos(store) {
+    this._exigirClave();
+    const regs = await this._todos(store);
+    return Promise.all(regs.map(r => Cripto.descifrarJSON(this.clave, r.iv, r.ct)));
+  }
+
+  async leerMeta(k) { const r = await this._leer('meta', k); return r ? r.v : undefined; }
+  guardarMeta(k, v) { return this._poner('meta', [{ k, v }]); }
+  async leerConfig() {
+    this._exigirClave();
+    const r = await this._leer('meta', 'config');
+    return r ? Cripto.descifrarJSON(this.clave, r.iv, r.ct) : null;
+  }
+  async guardarConfig(c) {
+    const { iv, ct } = await Cripto.cifrarJSON(this.clave, c);
+    return this._poner('meta', [{ k: 'config', iv, ct }]);
+  }
+
+  async exportarTodo() {
+    return {
+      personas: await this.personas.todas(),
+      temporales: await this.temporales.todos(),
+      fichajes: await this.fichajes.todos(),
+      contadorTmp: (await this.leerMeta('contadorTmp')) || 0,
+    };
+  }
+  async importarTodo(d) {
+    const p = await this._cifrarVarios(d.personas || []);
+    const t = await this._cifrarVarios(d.temporales || []);
+    const f = await this._cifrarVarios(d.fichajes || []);
+    await this._poner('personas', p, true);
+    await this._poner('temporales', t, true);
+    await this._poner('fichajes', f, true);
+    const actual = (await this.leerMeta('contadorTmp')) || 0;
+    await this.guardarMeta('contadorTmp', Math.max(actual, d.contadorTmp || 0));
+  }
+  async borrarTodo() {
+    if (this.db) { this.db.close(); this.db = null; }
+    this.clave = null;
+    await new Promise((res, rej) => {
+      const r = indexedDB.deleteDatabase(this.nombre);
+      r.onsuccess = () => res();
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => res();
+    });
+  }
+}
+
+/* =====================================================================
+   Estado en memoria (solo mientras la app está desbloqueada)
+   ===================================================================== */
+const Estado = {
+  repo: new RepositorioIndexedDB(),
+  clave: null,
+  personas: [], temporales: [], fichajes: [],
+  indice: [], nombres: new Map(),
+  config: { servicio: null, voluntario: '' },
+  coordinacion: false,
+  ultimaActividad: Date.now(),
+  filtros: null,
+};
+const repo = () => Estado.repo;
+
+/* =====================================================================
+   Servicios — lógica de la app (no sabe nada de IndexedDB)
+   ===================================================================== */
+const Sesion = {
+  INACTIVIDAD_MS: 5 * 60 * 1000,
+  async estaConfigurada() { return !!(await repo().leerMeta('protAcceso')); },
+  async configurar(pinAcceso, pinCoord) {
+    const clave = await Cripto.nuevaClaveDatos();
+    await repo().guardarMeta('protAcceso', await Cripto.protegerClave(clave, pinAcceso));
+    await repo().guardarMeta('protCoord', await Cripto.protegerClave(clave, pinCoord));
+    await repo().guardarMeta('creada', new Date().toISOString());
+    await Sesion.abrir(clave);
+    await Sesion.pedirPersistencia();
+  },
+  async pedirPersistencia() {
+    let concedido = null;
+    try { if (navigator.storage && navigator.storage.persist) concedido = await navigator.storage.persist(); } catch { }
+    await repo().guardarMeta('persistente', concedido);
+    return concedido;
+  },
+  retardo(n) { return n < 10 ? 0 : Math.min(30000 * 2 ** (n - 10), 3600000); },
+  // tipo: 'acceso' | 'coord'. Devuelve {ok, clave} | {error, n, espera}
+  async verificarPin(tipo, pin) {
+    const kInt = tipo === 'acceso' ? 'intentosAcceso' : 'intentosCoord';
+    const int = (await repo().leerMeta(kInt)) || { n: 0, hasta: 0 };
+    const ahora = Date.now();
+    if (int.hasta > ahora) return { error: true, n: int.n, espera: Math.ceil((int.hasta - ahora) / 1000) };
+    const prot = await repo().leerMeta(tipo === 'acceso' ? 'protAcceso' : 'protCoord');
+    let clave = await Cripto.recuperarClave(prot, pin), conCoord = false;
+    // En la pantalla de desbloqueo también vale el PIN de coordinación (por si se olvida el de acceso).
+    if (!clave && tipo === 'acceso') {
+      clave = await Cripto.recuperarClave(await repo().leerMeta('protCoord'), pin);
+      conCoord = !!clave;
+    }
+    if (clave) {
+      if (int.n) await repo().guardarMeta(kInt, { n: 0, hasta: 0 });
+      return { ok: true, clave, conCoord };
+    }
+    int.n++;
+    const r = Sesion.retardo(int.n);
+    int.hasta = r ? ahora + r : 0;
+    await repo().guardarMeta(kInt, int);
+    return { error: true, n: int.n, espera: Math.ceil(r / 1000) };
+  },
+  async esperaPendiente(tipo) {
+    const int = await repo().leerMeta(tipo === 'acceso' ? 'intentosAcceso' : 'intentosCoord');
+    return int && int.hasta > Date.now() ? Math.ceil((int.hasta - Date.now()) / 1000) : 0;
+  },
+  async abrir(clave) {
+    Estado.clave = clave;
+    repo().abrir(clave);
+    await Datos.cargar();
+    Estado.ultimaActividad = Date.now();
+  },
+  bloquear(porInactividad = false) {
+    Estado.clave = null;
+    repo().cerrar();
+    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], nombres: new Map(), coordinacion: false, filtros: null });
+    Estado.config = { servicio: null, voluntario: '' };
+    UI.cerrarModal();
+    UI.ocultarConfirmacion();
+    Pantallas.desbloqueo(porInactividad ? T('bloqueado_inactividad') : '');
+  },
+  async cambiarPin(tipo, nuevo) {
+    await repo().guardarMeta(tipo === 'acceso' ? 'protAcceso' : 'protCoord', await Cripto.protegerClave(Estado.clave, nuevo));
+  },
+  validarPin(p) { return /^\d{6,12}$/.test(p); },
+  // Comprueba un PIN sin contar intento fallido (solo para evitar PIN de acceso = PIN de coordinación).
+  async coincidePin(tipo, pin) {
+    return !!(await Cripto.recuperarClave(await repo().leerMeta(tipo === 'acceso' ? 'protAcceso' : 'protCoord'), pin));
+  },
+};
+
+const Datos = {
+  async cargar() {
+    const [p, t, f, c] = await Promise.all([
+      repo().personas.todas(), repo().temporales.todos(), repo().fichajes.todos(), repo().leerConfig(),
+    ]);
+    Estado.personas = p; Estado.temporales = t; Estado.fichajes = f;
+    Estado.config = Object.assign({ servicio: null, voluntario: '' }, c || {});
+    Datos.reconstruir();
+  },
+  reconstruir() {
+    Estado.indice = [
+      ...Estado.personas.filter(p => !p.archivada).map(p => Busqueda.preparar(p, 'persona')),
+      ...Estado.temporales.filter(t => t.estado === 'pendiente').map(t => Busqueda.preparar(t, 'temporal')),
+    ];
+    Estado.nombres = new Map();
+    for (const t of Estado.temporales) Estado.nombres.set(t.id, `${t.nombre} ${t.apellidos}`.trim());
+    for (const p of Estado.personas) Estado.nombres.set(p.id, `${p.nombre} ${p.apellidos}`.trim());
+  },
+  etiqueta(id) {
+    const n = Estado.nombres.get(id);
+    return n ? `${n} (${id})` : T('persona_desconocida', { id });
+  },
+  guardarConfig() { return repo().guardarConfig(Estado.config); },
+};
+
+const Busqueda = {
+  preparar(item, tipo) {
+    const nombre = `${item.nombre || ''} ${item.apellidos || ''}`.trim();
+    return {
+      tipo, id: item.id, item, nombre,
+      tokens: Util.palabras(nombre).map(n => ({ n, f: Util.fonetico(n) })),
+      doc: Util.docNorm(item.documento),
+      idn: Util.docNorm(item.id),
+    };
+  },
+  puntuarPalabra(q, qf, t) {
+    if (t.n === q) return 100;
+    if (t.n.startsWith(q)) return 85;
+    if (qf.length >= 3 && t.f === qf) return 80;
+    if (q.length < 3) return 0;
+    if (qf.length >= 3 && t.f.startsWith(qf)) return 70;
+    if (t.n.includes(q)) return 60;
+    const max = q.length <= 4 ? 1 : q.length <= 7 ? 2 : 3;
+    const d = Math.min(Util.osa(q, t.n, max), Util.osa(qf, t.f, max));
+    if (d <= max) return 56 - 12 * d;
+    // Errores al escribir el principio de una palabra más larga
+    if (q.length >= 4 && t.n.length > q.length && Util.osa(q, t.n.slice(0, q.length), 1) <= 1) return 35;
+    return 0;
+  },
+  // Devuelve [{entrada, total, aciertos, completo}] ordenado por similitud
+  buscar(texto, { items = Estado.indice, limite = 8 } = {}) {
+    const todas = Util.palabras(texto);
+    const conDigitos = todas.filter(w => /\d/.test(w));
+    const palabras = todas.filter(w => !/\d/.test(w) && (w.length >= 2 || todas.length > 1));
+    const docQ = Util.docNorm(conDigitos.join(''));
+    const nQ = palabras.length + (docQ ? 1 : 0);
+    if (Util.normalizar(texto).replace(/ /g, '').length < 2 || nQ === 0) return [];
+    const pf = palabras.map(q => [q, Util.fonetico(q)]);
+    const res = [];
+    for (const e of items) {
+      let total = 0, aciertos = 0;
+      for (const [q, qf] of pf) {
+        let mejor = 0;
+        for (const t of e.tokens) { const s = Busqueda.puntuarPalabra(q, qf, t); if (s > mejor) mejor = s; }
+        if (mejor > 0) aciertos++;
+        total += mejor;
+      }
+      if (docQ) {
+        if (docQ.length >= 2 && e.doc.includes(docQ)) { total += e.doc === docQ ? 120 : 90; aciertos++; }
+        else if (e.idn.startsWith(docQ)) { total += e.idn === docQ ? 110 : 80; aciertos++; }
+      }
+      if (aciertos === 0) continue;
+      res.push({ entrada: e, total, aciertos, completo: aciertos === nQ });
+    }
+    res.sort((a, b) => (b.completo - a.completo) || (b.aciertos - a.aciertos) || (b.total - a.total) ||
+      a.entrada.nombre.localeCompare(b.entrada.nombre, 'es'));
+    return res.slice(0, limite);
+  },
+  // Para "¿Es alguna de estas?": tiene en cuenta fecha y documento
+  parecidas(t, limite = 5) {
+    const res = Busqueda.buscar(`${t.nombre} ${t.apellidos}`, { limite: 30 });
+    const doc = Util.docNorm(t.documento);
+    if (doc.length >= 4) {
+      for (const e of Estado.indice) {
+        if (e.doc === doc && !res.some(r => r.entrada === e)) res.push({ entrada: e, total: 0, aciertos: 0, completo: false });
+      }
+    }
+    for (const r of res) {
+      if (t.fechaNac && r.entrada.item.fechaNac === t.fechaNac) r.total += 150;
+      if (doc.length >= 4 && r.entrada.doc === doc) r.total += 300;
+    }
+    return res.filter(r => r.completo || r.total >= 150 || r.aciertos >= 2)
+      .sort((a, b) => b.total - a.total).slice(0, limite);
+  },
+};
+
+const Fichajes = {
+  ultimoHoy(personaId, servicio) {
+    const hoy = Util.diaLocal();
+    let ultimo = null;
+    for (const f of Estado.fichajes) {
+      if (f.personaId === personaId && f.servicio === servicio && f.dia === hoy && !f.anulado &&
+        (!ultimo || f.fechaHora > ultimo.fechaHora)) ultimo = f;
+    }
+    return ultimo;
+  },
+  async registrar(entrada, repetidoConfirmado = false) {
+    const ahora = new Date();
+    const f = {
+      id: crypto.randomUUID(), personaId: entrada.id, servicio: Estado.config.servicio,
+      fechaHora: ahora.toISOString(), dia: Util.diaLocal(ahora), voluntario: Estado.config.voluntario || '',
+      revisarEstado: entrada.tipo === 'persona' && entrada.item.estado === 'Baja',
+      repetidoConfirmado: !!repetidoConfirmado, idOriginal: null,
+      anulado: false, anuladoPor: null, anuladoEn: null, motivoAnulacion: '',
+      historialCambios: [], consolidado: false,
+    };
+    await repo().fichajes.anadir(f);
+    Estado.fichajes.push(f);
+    return f;
+  },
+  async anular(f, motivo = '') {
+    f.anulado = true;
+    f.anuladoPor = Estado.config.voluntario || '';
+    f.anuladoEn = new Date().toISOString();
+    f.motivoAnulacion = motivo;
+    f.historialCambios.push({ fechaHora: f.anuladoEn, voluntario: f.anuladoPor, cambio: T('cambio_anulado') + (motivo ? ` (${motivo})` : '') });
+    await repo().fichajes.actualizar(f);
+  },
+  async corregir(f, { servicio, entrada }) {
+    const cambios = [];
+    if (servicio && servicio !== f.servicio) {
+      cambios.push(T('cambio_servicio', { a: f.servicio, b: servicio }));
+      f.servicio = servicio;
+    }
+    if (entrada && entrada.id !== f.personaId) {
+      cambios.push(T('cambio_persona', { a: f.personaId, b: entrada.id }));
+      f.personaId = entrada.id;
+      f.revisarEstado = entrada.tipo === 'persona' && entrada.item.estado === 'Baja';
+    }
+    if (!cambios.length) return false;
+    f.historialCambios.push({ fechaHora: new Date().toISOString(), voluntario: Estado.config.voluntario || '', cambio: cambios.join('; ') });
+    await repo().fichajes.actualizar(f);
+    return true;
+  },
+};
+
+const Temporales = {
+  async crear(datos) {
+    const t = {
+      id: await repo().temporales.siguienteId(),
+      nombre: datos.nombre, apellidos: datos.apellidos, sexo: datos.sexo || '',
+      fechaNac: datos.fechaNac || null, documento: datos.documento || '', observaciones: datos.observaciones || '',
+      creado: new Date().toISOString(), creadoPor: Estado.config.voluntario || '',
+      estado: 'pendiente', fusionadoCon: null, fusionadoEn: null,
+    };
+    await repo().temporales.guardar(t);
+    Estado.temporales.push(t);
+    Datos.reconstruir();
+    return Estado.indice.find(e => e.id === t.id);
+  },
+  async fusionar(t, persona) {
+    t.estado = 'fusionado';
+    t.fusionadoCon = persona.id;
+    t.fusionadoEn = new Date().toISOString();
+    await repo().temporales.guardar(t);
+    const n = await repo().fichajes.reasignar(t.id, persona.id);
+    for (const f of Estado.fichajes) if (f.personaId === t.id) { f.personaId = persona.id; f.idOriginal = t.id; }
+    return n;
+  },
+};
+
+const Importador = {
+  COLUMNAS: { idcontacto: 'IDCONTACTO', estado: 'ESTADO', nombre: 'NOMBRE', apellidos: 'APELLIDOS', sexo: 'SEXO', 'f nacimiento': 'F. NACIMIENTO', dni: 'DNI', motivo: 'MOTIVO' },
+  async analizar(file) {
+    const { texto, codificacion } = Util.decodificar(await file.arrayBuffer());
+    const filas = Util.parsearCSV(texto);
+    if (filas.length < 2) return { error: T('imp_error_vacio') };
+    const cab = filas[0].campos.map(c => Util.normalizar(c));
+    const idx = {};
+    for (const k of Object.keys(Importador.COLUMNAS)) idx[k] = cab.indexOf(k);
+    const faltan = Object.keys(idx).filter(k => idx[k] < 0).map(k => Importador.COLUMNAS[k]);
+    if (faltan.length) return { error: T('imp_error_columnas', { c: faltan.join(', ') }) };
+    const maxIdx = Math.max(...Object.values(idx));
+    const personas = [], errores = [], vistos = new Set();
+    let voluntarios = 0;
+    for (const { campos, linea } of filas.slice(1)) {
+      const v = k => (campos[idx[k]] ?? '').trim();
+      if (Util.normalizar(v('motivo')).includes('volunt')) { voluntarios++; continue; }
+      if (campos.length <= maxIdx) { errores.push({ linea, motivo: T('imp_err_columnas') }); continue; }
+      const id = v('idcontacto');
+      if (!id) { errores.push({ linea, motivo: T('imp_err_id') }); continue; }
+      if (vistos.has(id)) { errores.push({ linea, motivo: T('imp_err_id_dup', { v: id }) }); continue; }
+      if (!v('nombre')) { errores.push({ linea, motivo: T('imp_err_nombre') }); continue; }
+      const est = Util.normalizar(v('estado'));
+      if (est !== 'alta' && est !== 'baja') { errores.push({ linea, motivo: T('imp_err_estado', { v: v('estado') }) }); continue; }
+      const fechaNac = Util.fechaDMYaISO(v('f nacimiento'));
+      if (fechaNac === undefined) { errores.push({ linea, motivo: T('imp_err_fecha', { v: v('f nacimiento') }) }); continue; }
+      vistos.add(id);
+      personas.push({
+        id, estado: est === 'alta' ? 'Alta' : 'Baja', nombre: v('nombre'), apellidos: v('apellidos'),
+        sexo: v('sexo'), fechaNac, documento: v('dni'), archivada: false,
+      });
+    }
+    return { personas, voluntarios, errores, codificacion };
+  },
+  // Sustituye la lista maestra sin tocar fichajes. Devuelve propuestas de conciliación.
+  async aplicar(nuevas) {
+    const ids = new Set(nuevas.map(p => p.id));
+    const conFichajes = new Set(Estado.fichajes.map(f => f.personaId));
+    const archivadas = Estado.personas
+      .filter(p => !ids.has(p.id) && conFichajes.has(p.id))
+      .map(p => ({ id: p.id, nombre: p.nombre, apellidos: p.apellidos, estado: '', sexo: '', fechaNac: null, documento: '', archivada: true }));
+    const anteriores = new Set(Estado.personas.filter(p => !p.archivada).map(p => p.id));
+    const lista = [...nuevas, ...archivadas];
+    await repo().personas.sustituirMaestra(lista);
+    await repo().guardarMeta('ultimaImportacion', new Date().toISOString());
+    Estado.personas = lista;
+    Datos.reconstruir();
+    const recien = nuevas.filter(p => !anteriores.has(p.id));
+    return { archivadas: archivadas.length, propuestas: Importador.proponer(recien) };
+  },
+  proponer(recien) {
+    const pendientes = Estado.temporales.filter(t => t.estado === 'pendiente');
+    if (!pendientes.length || !recien.length) return [];
+    const indice = recien.map(p => Busqueda.preparar(p, 'persona'));
+    const props = [];
+    for (const t of pendientes) {
+      let mejor = null;
+      const docT = Util.docNorm(t.documento);
+      for (const r of Busqueda.buscar(`${t.nombre} ${t.apellidos}`, { items: indice, limite: 10 })) {
+        const p = r.entrada.item;
+        const mismoDoc = docT.length >= 4 && r.entrada.doc === docT;
+        const ambas = t.fechaNac && p.fechaNac;
+        if (ambas && t.fechaNac !== p.fechaNac && !mismoDoc) continue;
+        const mismaFecha = !!ambas && t.fechaNac === p.fechaNac;
+        if (!mismaFecha && !mismoDoc && !r.completo) continue;
+        const puntos = r.total + (mismaFecha ? 200 : 0) + (mismoDoc ? 300 : 0);
+        if (!mejor || puntos > mejor.puntos) {
+          mejor = { temporal: t, persona: p, mismaFecha, mismoDoc, puntos, marcada: (mismaFecha && r.completo) || mismoDoc };
+        }
+      }
+      if (mejor) props.push(mejor);
+    }
+    return props;
+  },
+};
+
+const Copias = {
+  async exportar(pin) {
+    const datos = await repo().exportarTodo();
+    const texto = await Cripto.cifrarCopia(datos, pin);
+    const ahora = new Date();
+    Util.descargar(`heura-copia-${Util.diaLocal(ahora)}-${Util.hora(ahora.toISOString()).replace(':', '')}.heura`, texto, 'application/octet-stream');
+    await repo().guardarMeta('ultimaCopia', ahora.toISOString());
+  },
+  async restaurar(datos) {
+    await repo().importarTodo(datos);
+    await Datos.cargar();
+  },
+};
+
+/* =====================================================================
+   UI — componentes comunes
+   ===================================================================== */
+const UI = {
+  _tecla: null,
+  _cerrar: null,
+  mostrar(html) {
+    UI.ponerTeclado(null);
+    $('#app').innerHTML = html;
+    window.scrollTo(0, 0);
+  },
+  ponerTeclado(fn) {
+    if (UI._tecla) document.removeEventListener('keydown', UI._tecla);
+    UI._tecla = fn;
+    if (fn) document.addEventListener('keydown', fn);
+  },
+  modal({ titulo = '', cuerpo = '', botones = [], alAbrir = null }) {
+    UI.cerrarModal();
+    return new Promise(res => {
+      const m = $('#modal');
+      m.innerHTML = `<div class="modal-caja" role="dialog" aria-modal="true">
+        ${titulo ? `<h2>${esc(titulo)}</h2>` : ''}<div class="modal-cuerpo">${cuerpo}</div>
+        <div class="modal-botones">${botones.map((b, i) => `<button class="btn ${b.clase || ''}" data-i="${i}">${esc(b.texto)}</button>`).join('')}</div></div>`;
+      m.hidden = false;
+      const tecladoPrevio = UI._tecla;
+      const cerrar = v => {
+        if (UI._cerrar !== cerrar) return;
+        UI._cerrar = null;
+        m.hidden = true; m.innerHTML = '';
+        UI.ponerTeclado(tecladoPrevio);
+        res(v);
+      };
+      UI._cerrar = cerrar;
+      $$('.modal-botones button', m).forEach(btn => btn.addEventListener('click', async () => {
+        const b = botones[+btn.dataset.i];
+        if (b.antes) {
+          const r = await b.antes(m);
+          if (r === false) return;
+          cerrar(r === undefined ? b.valor : r);
+        } else cerrar(b.valor);
+      }));
+      if (alAbrir) alAbrir(m, cerrar);
+    });
+  },
+  cerrarModal() { if (UI._cerrar) UI._cerrar(null); },
+  alerta(texto, titulo = '') {
+    return UI.modal({ titulo, cuerpo: `<p>${esc(texto)}</p>`, botones: [{ texto: T('aceptar'), clase: 'primario', valor: true }] });
+  },
+  confirmar(texto, { titulo = '', aceptar = T('aceptar'), peligro = false } = {}) {
+    return UI.modal({
+      titulo, cuerpo: `<p>${esc(texto)}</p>`,
+      botones: [{ texto: T('cancelar'), valor: false }, { texto: aceptar, clase: 'primario' + (peligro ? ' peligro' : ''), valor: true }],
+    }).then(v => v === true);
+  },
+  htmlTeclado() {
+    const t = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'borrar', '0', 'ok'];
+    return `<div class="pin-puntos" aria-live="polite"></div><p class="error centrado"></p>
+      <div class="teclado">${t.map(k => `<button class="tecla ${k === 'ok' || k === 'borrar' ? k : ''}" data-k="${k}">${k === 'ok' ? esc(T('tecla_ok')) : k === 'borrar' ? esc(T('tecla_borrar')) : k}</button>`).join('')}</div>`;
+  },
+  // Teclado numérico (también con el teclado físico). alCompletar(pin) puede ser asíncrono.
+  montarTeclado(raiz, alCompletar) {
+    let pin = '', ocupado = false;
+    const puntos = $('.pin-puntos', raiz), error = $('.error', raiz);
+    const pintar = () => { puntos.textContent = '●'.repeat(pin.length) || ' '; };
+    const ctl = {
+      error(msg) { error.textContent = msg || ''; },
+      activar(si) { $$('.tecla', raiz).forEach(b => { b.disabled = !si; }); ocupado = !si; },
+      limpiar() { pin = ''; pintar(); },
+    };
+    const pulsar = async k => {
+      if (ocupado) return;
+      if (k === 'borrar') pin = pin.slice(0, -1);
+      else if (k === 'ok') {
+        if (pin.length < 6) { ctl.error(T('desb_minimo')); return; }
+        const p = pin; pin = ''; pintar();
+        ocupado = true;
+        try { await alCompletar(p, ctl); } finally { ocupado = false; }
+        return;
+      } else if (pin.length < 12) { pin += k; ctl.error(''); }
+      pintar();
+    };
+    $$('.tecla', raiz).forEach(b => b.addEventListener('click', () => pulsar(b.dataset.k)));
+    UI.ponerTeclado(e => {
+      if (/^\d$/.test(e.key)) pulsar(e.key);
+      else if (e.key === 'Backspace') pulsar('borrar');
+      else if (e.key === 'Enter') pulsar('ok');
+      else return;
+      e.preventDefault();
+    });
+    pintar();
+    return ctl;
+  },
+  // Pide un PIN y lo comprueba con Sesion.verificarPin. Devuelve el PIN o null.
+  async pedirPin(titulo, tipo) {
+    return UI.modal({
+      titulo, cuerpo: UI.htmlTeclado(),
+      botones: [{ texto: T('cancelar'), valor: null }],
+      alAbrir: async (m, cerrar) => {
+        const ctl = UI.montarTeclado(m, async (pin, c) => {
+          c.error(T('desb_comprobando'));
+          const r = await Sesion.verificarPin(tipo, pin);
+          if (r.ok) { cerrar(pin); return; }
+          c.error(r.espera ? T('desb_espera', { s: r.espera }) : T('coord_pin_incorrecto', { n: r.n }));
+        });
+        const espera = await Sesion.esperaPendiente(tipo);
+        if (espera) ctl.error(T('desb_espera', { s: espera }));
+      },
+    });
+  },
+  // Pide un PIN nuevo dos veces. Devuelve el PIN o null.
+  pedirPinNuevo(titulo, distintoDe = null) {
+    return UI.modal({
+      titulo,
+      cuerpo: `<label>${esc(T('aj_nuevo_pin'))}</label><input type="password" inputmode="numeric" autocomplete="new-password" id="np1">
+        <label>${esc(T('aj_repite_pin'))}</label><input type="password" inputmode="numeric" autocomplete="new-password" id="np2">
+        <p class="error" id="np-err"></p>`,
+      botones: [{ texto: T('cancelar'), valor: null }, {
+        texto: T('guardar'), clase: 'primario', antes: async m => {
+          const a = $('#np1', m).value, b = $('#np2', m).value, err = $('#np-err', m);
+          if (!Sesion.validarPin(a)) { err.textContent = T('pin_error_formato'); return false; }
+          if (a !== b) { err.textContent = T('pin_error_no_coinciden'); return false; }
+          if (distintoDe && await Sesion.coincidePin(distintoDe, a)) { err.textContent = T('pin_error_iguales'); return false; }
+          return a;
+        },
+      }],
+      alAbrir: m => $('#np1', m).focus(),
+    });
+  },
+  ocupado(texto = T('cargando')) {
+    $('#modal').innerHTML = `<div class="modal-caja centrado"><p>${esc(texto)}</p></div>`;
+    $('#modal').hidden = false;
+  },
+  libre() { if (!UI._cerrar) { $('#modal').hidden = true; $('#modal').innerHTML = ''; } },
+  _tempConf: null,
+  ocultarConfirmacion() {
+    clearTimeout(UI._tempConf);
+    $('#confirmacion').hidden = true;
+    $('#confirmacion').innerHTML = '';
+  },
+  // Confirmación de fichaje durante 2 s con "Deshacer". Resuelve true si se deshizo.
+  confirmacionFichaje(f, entrada) {
+    const div = $('#confirmacion');
+    const aviso = f.revisarEstado || f.repetidoConfirmado;
+    div.className = aviso ? 'aviso' : 'ok';
+    div.innerHTML = `<div class="conf-icono">${aviso ? '!' : '✓'}</div>
+      <div class="conf-titulo">${esc(f.revisarEstado ? T('ok_revisar') : T('ok_registrado'))}</div>
+      <div class="conf-detalle">${esc(entrada.nombre)}<br>${esc(T('servicio_' + f.servicio))} · ${esc(Util.hora(f.fechaHora))}</div>
+      ${f.repetidoConfirmado ? `<div class="conf-detalle">${esc(T('ok_repetido'))}</div>` : ''}
+      <button class="btn" id="b-deshacer">${esc(T('ok_deshacer'))}</button>`;
+    div.hidden = false;
+    return new Promise(res => {
+      UI._tempConf = setTimeout(() => { UI.ocultarConfirmacion(); res(false); }, 2000);
+      $('#b-deshacer').addEventListener('click', async () => {
+        clearTimeout(UI._tempConf);
+        await Fichajes.anular(f, T('motivo_deshecho'));
+        div.className = 'neutro';
+        div.innerHTML = `<div class="conf-titulo">${esc(T('ok_deshecho'))}</div>`;
+        UI._tempConf = setTimeout(() => { UI.ocultarConfirmacion(); res(true); }, 1200);
+      }, { once: true });
+    });
+  },
+  async conError(fn) {
+    try { return await fn(); }
+    catch (e) {
+      console.error(e);
+      UI.libre();
+      if (e && e.message === 'bloqueado') return;
+      await UI.alerta(T('error_generico', { msg: e && e.message ? e.message : String(e) }));
+    }
+  },
+};
+
+/* =====================================================================
+   Pantallas
+   ===================================================================== */
+const Pantallas = {
+  // ---------- Configuración inicial ----------
+  configuracion() {
+    UI.mostrar(`<h1>${esc(T('app_nombre'))}</h1><h2>${esc(T('conf_titulo'))}</h2>
+      <p>${esc(T('conf_intro'))}</p>
+      <div class="caja peligro"><strong>${esc(T('conf_aviso'))}</strong></div>
+      <label for="c1">${esc(T('conf_pin_acceso'))}</label><input type="password" inputmode="numeric" autocomplete="new-password" id="c1">
+      <label for="c2">${esc(T('conf_pin_acceso2'))}</label><input type="password" inputmode="numeric" autocomplete="new-password" id="c2">
+      <label for="c3">${esc(T('conf_pin_coord'))}</label><input type="password" inputmode="numeric" autocomplete="new-password" id="c3">
+      <label for="c4">${esc(T('conf_pin_coord2'))}</label><input type="password" inputmode="numeric" autocomplete="new-password" id="c4">
+      <div class="caja"><label class="check"><input type="checkbox" id="c5"> ${esc(T('conf_entiendo'))}</label></div>
+      <p class="error" id="c-err"></p>
+      <button class="btn grande primario" id="c-ok">${esc(T('conf_crear'))}</button>
+      <p class="suave">${esc(T('conf_restaurar_nota'))}</p>
+      <p class="pie-aviso">${esc(T('aviso_borrado_chrome'))}</p>`);
+    $('#c-ok').addEventListener('click', () => UI.conError(async () => {
+      const [a, a2, c, c2] = ['#c1', '#c2', '#c3', '#c4'].map(s => $(s).value);
+      const err = $('#c-err');
+      if (!Sesion.validarPin(a) || !Sesion.validarPin(c)) { err.textContent = T('pin_error_formato'); return; }
+      if (a !== a2 || c !== c2) { err.textContent = T('pin_error_no_coinciden'); return; }
+      if (a === c) { err.textContent = T('pin_error_iguales'); return; }
+      if (!$('#c5').checked) { err.textContent = T('conf_error_entiendo'); return; }
+      UI.ocupado(T('conf_creando'));
+      await Sesion.configurar(a, c);
+      UI.libre();
+      Pantallas.inicio();
+    }));
+  },
+
+  // ---------- Desbloqueo ----------
+  async desbloqueo(mensaje = '') {
+    UI.mostrar(`<div class="centrado"><h1>${esc(T('app_nombre'))}</h1>
+      ${mensaje ? `<div class="caja info">${esc(mensaje)}</div>` : ''}
+      <p><strong>${esc(T('desb_titulo'))}</strong></p></div>
+      <div id="pad">${UI.htmlTeclado()}</div>
+      <p class="pie-aviso centrado">${esc(T('aviso_borrado_chrome'))}</p>`);
+    let cuenta = null;
+    const ctl = UI.montarTeclado($('#pad'), async (pin, c) => {
+      c.error(T('desb_comprobando'));
+      c.activar(false);
+      const r = await Sesion.verificarPin('acceso', pin);
+      if (r.ok) {
+        await UI.conError(async () => {
+          await Sesion.abrir(r.clave);
+          if (r.conCoord) { Estado.coordinacion = true; Pantallas.coordinacion('ajustes'); } else Pantallas.inicio();
+        });
+        return;
+      }
+      c.activar(true);
+      if (r.espera) esperar(r.espera); else c.error(T('desb_incorrecto', { n: r.n }));
+    });
+    const esperar = s => {
+      clearInterval(cuenta);
+      ctl.activar(false);
+      const pintar = () => ctl.error(T('desb_espera', { s }));
+      pintar();
+      cuenta = setInterval(() => {
+        s--;
+        if (!document.body.contains($('#pad'))) { clearInterval(cuenta); return; }
+        if (s <= 0) { clearInterval(cuenta); ctl.activar(true); ctl.error(''); } else pintar();
+      }, 1000);
+    };
+    const s = await Sesion.esperaPendiente('acceso');
+    if (s) esperar(s);
+  },
+
+  // ---------- Inicio ----------
+  async inicio() {
+    Estado.coordinacion = false;
+    const ultima = await repo().leerMeta('ultimaCopia');
+    const dias = ultima ? Math.floor((Date.now() - new Date(ultima)) / 86400000) : null;
+    const avisoCopia = ultima === undefined || ultima === null ? T('inicio_aviso_copia_nunca')
+      : dias > 7 ? T('inicio_aviso_copia', { d: dias }) : '';
+    const s = Estado.config.servicio;
+    UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
+        <h1 style="margin:0">${esc(T('app_nombre'))}</h1>
+        <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
+      ${avisoCopia ? `<div class="caja aviso"><strong>${esc(avisoCopia)}</strong>
+        <div class="fila"><button class="btn" id="b-copia">${esc(T('inicio_hacer_copia'))}</button></div></div>` : ''}
+      ${Estado.personas.length ? '' : `<div class="caja info">${esc(T('inicio_sin_lista'))}</div>`}
+      <h2>${esc(T('inicio_servicio'))}</h2>
+      <div class="servicios">${['MERIENDA', 'DUCHA'].map(x =>
+        `<button class="btn-servicio ${x} ${x === s ? 'activo' : ''}" data-s="${x}">${esc(T('servicio_' + x))}</button>`).join('')}</div>
+      <label for="vol">${esc(T('inicio_voluntario'))}</label>
+      <input type="text" id="vol" autocomplete="off" placeholder="${esc(T('inicio_voluntario_ph'))}" value="${esc(Estado.config.voluntario)}">
+      <div class="fila" style="margin-top:28px"><button class="btn bloque" id="b-coord">${esc(T('inicio_coordinacion'))}</button></div>
+      <p class="pie-aviso">${esc(T('aviso_borrado_chrome'))}</p>`);
+    const guardarVol = () => UI.conError(async () => {
+      const v = $('#vol') ? $('#vol').value.trim() : Estado.config.voluntario;
+      if (v !== Estado.config.voluntario) { Estado.config.voluntario = v; await Datos.guardarConfig(); }
+    });
+    $('#vol').addEventListener('change', guardarVol);
+    $('#b-bloquear').addEventListener('click', () => Sesion.bloquear());
+    $$('.btn-servicio').forEach(b => b.addEventListener('click', () => UI.conError(async () => {
+      await guardarVol();
+      Estado.config.servicio = b.dataset.s;
+      await Datos.guardarConfig();
+      Pantallas.busqueda();
+    })));
+    $('#b-coord').addEventListener('click', async () => { await guardarVol(); Pantallas.coordinacion('fichajes'); });
+    if ($('#b-copia')) $('#b-copia').addEventListener('click', () => Pantallas.coordinacion('copias'));
+  },
+
+  // ---------- Búsqueda y fichaje ----------
+  busqueda(textoInicial = '') {
+    const s = Estado.config.servicio;
+    if (!s) { Pantallas.inicio(); return; }
+    UI.mostrar(`<div class="barra ${s}">
+        <div class="servicio">${esc(T('servicio_' + s))}</div>
+        ${Estado.config.voluntario ? `<div class="quien">${esc(Estado.config.voluntario)}</div>` : ''}
+        <button class="btn" id="b-cambiar">${esc(T('busq_cambiar'))}</button>
+        <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
+      <input type="search" id="q" placeholder="${esc(T('busq_placeholder'))}" autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(T('busq_placeholder'))}">
+      <div id="zona"></div>
+      <button class="btn grande" id="b-no-esta" style="margin-top:18px">${esc(T('busq_no_esta'))}</button>`);
+    const q = $('#q'), zona = $('#zona');
+    let resultados = [];
+    const pintarResultados = () => {
+      resultados = Busqueda.buscar(q.value);
+      if (Util.normalizar(q.value).replace(/ /g, '').length < 2) { zona.innerHTML = ''; return; }
+      zona.innerHTML = resultados.length
+        ? `<div class="resultados">${resultados.map((r, i) => `<button class="resultado" data-i="${i}">${Pantallas.htmlPersona(r.entrada)}</button>`).join('')}</div>`
+        : `<p class="vacio">${esc(T('busq_sin_resultados'))}</p>`;
+      $$('.resultado', zona).forEach(b => b.addEventListener('click', () => mostrarFicha(resultados[+b.dataset.i].entrada)));
+    };
+    const mostrarFicha = entrada => {
+      const previo = Fichajes.ultimoHoy(entrada.id, s);
+      const baja = entrada.tipo === 'persona' && entrada.item.estado === 'Baja';
+      zona.innerHTML = `<div class="ficha">
+        <div class="nombre">${esc(entrada.nombre)}</div>
+        <div class="res-detalle">${Pantallas.htmlDetalle(entrada)}</div>
+        ${entrada.tipo === 'temporal' ? `<div class="caja info">${esc(T('ficha_temporal'))}</div>` : ''}
+        ${baja ? `<div class="caja aviso">${esc(T('ficha_baja'))}</div>` : ''}
+        ${previo ? `<div class="caja aviso"><strong>${esc(T('ficha_ya_fichado', { s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }))}</strong></div>` : ''}
+        <button class="btn grande primario ${previo ? 'aviso' : ''}" id="b-registrar">${esc(previo ? T('ficha_registrar_otra') : T('ficha_registrar', { s: T('servicio_' + s) }))}</button>
+        <button class="btn grande" id="b-cancelar">${esc(T('cancelar'))}</button></div>`;
+      $('#b-registrar').focus();
+      $('#b-cancelar').addEventListener('click', () => { pintarResultados(); q.focus(); });
+      $('#b-registrar').addEventListener('click', () => UI.conError(async () => {
+        $('#b-registrar').disabled = true;
+        const f = await Fichajes.registrar(entrada, !!previo);
+        await UI.confirmacionFichaje(f, entrada);
+        if (!Estado.clave) return;
+        q.value = ''; zona.innerHTML = ''; q.focus();
+      }));
+    };
+    q.addEventListener('input', pintarResultados);
+    q.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && resultados.length) { e.preventDefault(); mostrarFicha(resultados[0].entrada); }
+    });
+    $('#b-cambiar').addEventListener('click', () => Pantallas.inicio());
+    $('#b-bloquear').addEventListener('click', () => Sesion.bloquear());
+    $('#b-no-esta').addEventListener('click', () => Pantallas.altaTemporal({ texto: q.value }));
+    q.value = textoInicial;
+    if (textoInicial) pintarResultados();
+    q.focus();
+    Pantallas._mostrarFicha = mostrarFicha;
+  },
+  htmlDetalle(e) {
+    const it = e.item;
+    const partes = [
+      it.fechaNac ? T('nacido', { a: Util.anio(it.fechaNac) }) : T('nacido_desconocido'),
+      it.documento ? T('doc', { d: Util.colaDoc(it.documento) }) : T('sin_doc'),
+    ];
+    return esc(partes.join(' · ')) +
+      (e.tipo === 'temporal' ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : '') +
+      (e.tipo === 'persona' && it.estado === 'Baja' ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '');
+  },
+  htmlPersona(e) {
+    return `<span class="res-nombre">${esc(e.nombre)}</span><span class="res-detalle">${Pantallas.htmlDetalle(e)}</span>`;
+  },
+
+  // ---------- Alta temporal ----------
+  altaTemporal({ texto = '', datos = null } = {}) {
+    if (!datos) {
+      const w = String(texto).trim().split(/\s+/).filter(x => x && !/\d/.test(x));
+      datos = { nombre: w[0] || '', apellidos: w.slice(1).join(' '), sexo: '', fnac: '', documento: '', observaciones: '' };
+    }
+    UI.mostrar(`<div class="barra ${Estado.config.servicio}"><div class="servicio">${esc(T('alta_titulo'))}</div></div>
+      <label for="a-n">${esc(T('alta_nombre'))}</label><input type="text" id="a-n" autocomplete="off" value="${esc(datos.nombre)}">
+      <label for="a-a">${esc(T('alta_apellidos'))}</label><input type="text" id="a-a" autocomplete="off" value="${esc(datos.apellidos)}">
+      <label>${esc(T('alta_sexo'))}</label>
+      <div class="segmentado" id="a-s">${['M', 'F', ''].map(x => `<button class="btn ${x === datos.sexo ? 'activo' : ''}" data-v="${x}">${esc(T(x ? 'sexo_' + x : 'sexo_vacio'))}</button>`).join('')}</div>
+      <label for="a-f">${esc(T('alta_fnac'))}</label><input type="text" id="a-f" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" value="${esc(datos.fnac)}">
+      <label for="a-d">${esc(T('alta_documento'))}</label><input type="text" id="a-d" autocomplete="off" autocapitalize="characters" value="${esc(datos.documento)}">
+      <label for="a-o">${esc(T('alta_obs'))}</label><textarea id="a-o">${esc(datos.observaciones)}</textarea>
+      <p class="error" id="a-err"></p>
+      <button class="btn grande primario" id="a-ok">${esc(T('continuar'))}</button>
+      <button class="btn grande" id="a-cancel" style="margin-top:10px">${esc(T('cancelar'))}</button>`);
+    let sexo = datos.sexo;
+    $$('#a-s .btn').forEach(b => b.addEventListener('click', () => {
+      sexo = b.dataset.v;
+      $$('#a-s .btn').forEach(x => x.classList.toggle('activo', x === b));
+    }));
+    // Pone las barras de la fecha automáticamente
+    $('#a-f').addEventListener('input', e => {
+      const el = e.target;
+      if (e.inputType && e.inputType.startsWith('delete')) return;
+      const d = el.value.replace(/\D/g, '').slice(0, 8);
+      el.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    });
+    $('#a-cancel').addEventListener('click', () => Pantallas.busqueda());
+    if (!datos.nombre) $('#a-n').focus(); else if (!datos.apellidos) $('#a-a').focus();
+    $('#a-ok').addEventListener('click', () => {
+      const d = {
+        nombre: $('#a-n').value.trim(), apellidos: $('#a-a').value.trim(), sexo,
+        fnac: $('#a-f').value.trim(), documento: $('#a-d').value.trim().toUpperCase(), observaciones: $('#a-o').value.trim(),
+      };
+      if (!d.nombre || !d.apellidos) { $('#a-err').textContent = T('alta_error_oblig'); return; }
+      const fechaNac = Util.fechaDMYaISO(d.fnac);
+      if (fechaNac === undefined) { $('#a-err').textContent = T('alta_error_fecha'); return; }
+      Pantallas.altaParecidas(d, fechaNac);
+    });
+  },
+  altaParecidas(d, fechaNac) {
+    const candidato = { nombre: d.nombre, apellidos: d.apellidos, fechaNac, documento: d.documento };
+    const parecidas = Busqueda.parecidas(candidato);
+    UI.mostrar(`<div class="barra ${Estado.config.servicio}"><div class="servicio">${esc(T('alta_parecidas'))}</div></div>
+      <p>${esc(T('alta_parecidas_intro'))}</p>
+      ${parecidas.length ? `<div class="resultados">${parecidas.map((r, i) => `<div class="caja">
+          ${Pantallas.htmlPersona(r.entrada)}
+          <div class="fila"><button class="btn" data-i="${i}">${esc(T('alta_es_esta'))}</button></div></div>`).join('')}</div>`
+        : `<p class="vacio">${esc(T('alta_ninguna_parecida'))}</p>`}
+      <button class="btn grande primario" id="p-nueva" style="margin-top:16px">${esc(T('alta_nueva'))}</button>
+      <button class="btn grande" id="p-volver" style="margin-top:10px">${esc(T('alta_editar'))}</button>`);
+    $$('.resultados .btn').forEach(b => b.addEventListener('click', () => {
+      const e = parecidas[+b.dataset.i].entrada;
+      Pantallas.busqueda();
+      Pantallas._mostrarFicha(e);
+    }));
+    $('#p-volver').addEventListener('click', () => Pantallas.altaTemporal({ datos: d }));
+    $('#p-nueva').addEventListener('click', () => UI.conError(async () => {
+      $('#p-nueva').disabled = true;
+      const entrada = await Temporales.crear({ ...d, fechaNac });
+      const f = await Fichajes.registrar(entrada);
+      Pantallas.busqueda();
+      await UI.confirmacionFichaje(f, entrada);
+      if (Estado.clave && $('#q')) $('#q').focus();
+    }));
+  },
+
+  // ---------- Coordinación ----------
+  async coordinacion(tab = 'fichajes') {
+    if (!Estado.coordinacion) {
+      const pin = await UI.pedirPin(T('coord_pin'), 'coord');
+      if (!pin || !Estado.clave) return;
+      Estado.coordinacion = true;
+    }
+    const tabs = ['importar', 'fichajes', 'temporales', 'copias', 'ajustes'];
+    UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
+        <h1 style="margin:0">${esc(T('coord_titulo'))}</h1>
+        <button class="btn" id="b-salir">${esc(T('coord_salir'))}</button></div>
+      <div class="tabs">${tabs.map(t => `<button class="btn ${t === tab ? 'activo' : ''}" data-t="${t}">${esc(T('tab_' + t))}</button>`).join('')}</div>
+      <div id="seccion"></div>`);
+    $('#b-salir').addEventListener('click', () => Pantallas.inicio());
+    $$('.tabs .btn').forEach(b => b.addEventListener('click', () => Pantallas.coordinacion(b.dataset.t)));
+    const cont = $('#seccion');
+    await UI.conError(() => Secciones[tab](cont));
+  },
+};
+
+/* =====================================================================
+   Secciones de coordinación
+   ===================================================================== */
+const Secciones = {
+  // ---------- Importar ----------
+  importar(cont) {
+    cont.innerHTML = `<div class="caja info">${esc(T('imp_intro'))}</div>
+      <label class="btn primario bloque" for="f-csv">${esc(T('imp_elegir'))}</label>
+      <input type="file" id="f-csv" accept=".csv,text/csv,text/plain" hidden>
+      <div id="imp-res"></div>`;
+    const res = $('#imp-res', cont);
+    $('#f-csv', cont).addEventListener('change', e => UI.conError(async () => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      res.innerHTML = `<p>${esc(T('imp_analizando'))}</p>`;
+      const r = await Importador.analizar(file);
+      if (r.error) { res.innerHTML = `<div class="caja peligro">${esc(r.error)}</div>`; return; }
+      res.innerHTML = `<div class="caja"><h2>${esc(T('imp_resumen_previo', { f: file.name }))}</h2>
+          ${Secciones.htmlResumenImport(r)}
+          <p class="suave">${esc(T('imp_codificacion', { c: r.codificacion }))}</p>
+          <div class="caja aviso">${esc(T('imp_sustituira', { n: Estado.personas.filter(p => !p.archivada).length }))}</div>
+          <button class="btn grande primario" id="imp-ok" ${r.personas.length ? '' : 'disabled'}>${esc(T('imp_confirmar'))}</button></div>`;
+      $('#imp-ok', res).addEventListener('click', () => UI.conError(async () => {
+        $('#imp-ok', res).disabled = true;
+        UI.ocupado();
+        const a = await Importador.aplicar(r.personas);
+        UI.libre();
+        res.innerHTML = `<div class="caja ok"><h2>${esc(T('imp_hecho'))}</h2>${Secciones.htmlResumenImport(r)}
+          ${a.archivadas ? `<p>${esc(T('imp_archivadas', { n: a.archivadas }))}</p>` : ''}</div><div id="conc"></div>`;
+        Secciones.conciliacion($('#conc', res), a.propuestas);
+      }));
+    }));
+  },
+  htmlResumenImport(r) {
+    const max = 20;
+    return `<p><strong>${esc(T('imp_cargados', { n: r.personas.length }))}</strong></p>
+      <p>${esc(T('imp_voluntarios', { n: r.voluntarios }))}</p>
+      <p>${esc(T('imp_errores', { n: r.errores.length }))}</p>
+      ${r.errores.length ? `<ul class="errores">${r.errores.slice(0, max).map(e => `<li>${esc(T('imp_linea', { l: e.linea, m: e.motivo }))}</li>`).join('')}</ul>
+        ${r.errores.length > max ? `<p>${esc(T('imp_mas_errores', { n: r.errores.length - max }))}</p>` : ''}` : ''}`;
+  },
+  conciliacion(cont, props) {
+    if (!props.length) { cont.innerHTML = `<div class="caja">${esc(T('conc_ninguna'))}</div>`; return; }
+    const dato = (p) => `${esc(`${p.nombre} ${p.apellidos}`)} · ${esc(p.fechaNac ? Util.isoADMY(p.fechaNac) : '?')}${p.documento ? ' · ' + esc(Util.colaDoc(p.documento)) : ''}`;
+    cont.innerHTML = `<div class="caja"><h2>${esc(T('conc_titulo'))}</h2><p>${esc(T('conc_intro'))}</p>
+      ${props.map((p, i) => `<div class="propuesta"><label class="check"><input type="checkbox" data-i="${i}" ${p.marcada ? 'checked' : ''}>
+        <span>${esc(p.temporal.id)}: ${dato(p.temporal)}<br>→ ${esc(p.persona.id)}: ${dato(p.persona)}<br>
+        ${p.mismoDoc ? `<span class="tag tmp">${esc(T('conc_mismo_doc'))}</span>` : ''}
+        ${p.mismaFecha ? `<span class="tag tmp">${esc(T('conc_misma_fecha'))}</span>` : ''}
+        ${!p.temporal.fechaNac || !p.persona.fechaNac ? `<span class="tag av">${esc(T('conc_sin_fecha'))}</span>` : ''}</span></label></div>`).join('')}
+      <button class="btn grande primario" id="conc-ok">${esc(T('conc_fusionar'))}</button></div>`;
+    $('#conc-ok', cont).addEventListener('click', () => UI.conError(async () => {
+      const marcadas = $$('input[type=checkbox]', cont).filter(c => c.checked).map(c => props[+c.dataset.i]);
+      if (!marcadas.length) return;
+      $('#conc-ok', cont).disabled = true;
+      let fichajes = 0;
+      for (const p of marcadas) fichajes += await Temporales.fusionar(p.temporal, p.persona);
+      Datos.reconstruir();
+      cont.innerHTML = `<div class="caja ok">${esc(T('conc_hecho', { n: marcadas.length, f: fichajes }))}</div>`;
+    }));
+  },
+
+  // ---------- Fichajes ----------
+  fichajes(cont) {
+    const hoy = Util.diaLocal();
+    const fl = Estado.filtros || (Estado.filtros = { desde: Util.sumarDias(hoy, -6), hasta: hoy, servicio: '', persona: '', anulados: false });
+    cont.innerHTML = `<div class="filtros">
+        <div><label for="f-desde">${esc(T('fich_desde'))}</label><input type="date" id="f-desde" value="${esc(fl.desde)}"></div>
+        <div><label for="f-hasta">${esc(T('fich_hasta'))}</label><input type="date" id="f-hasta" value="${esc(fl.hasta)}"></div>
+        <div><label for="f-serv">${esc(T('fich_servicio'))}</label><select id="f-serv">
+          <option value="">${esc(T('fich_todos'))}</option>
+          ${['MERIENDA', 'DUCHA'].map(s => `<option value="${s}" ${fl.servicio === s ? 'selected' : ''}>${esc(T('servicio_' + s))}</option>`).join('')}</select></div>
+        <div><label for="f-pers">${esc(T('fich_persona'))}</label><input type="search" id="f-pers" autocomplete="off" value="${esc(fl.persona)}"></div>
+      </div>
+      <div class="fila"><label class="check" style="margin:0"><input type="checkbox" id="f-anul" ${fl.anulados ? 'checked' : ''}> ${esc(T('fich_anulados'))}</label>
+        <button class="btn" id="f-exp">${esc(T('fich_exportar'))}</button></div>
+      <div id="f-res"></div>`;
+    const leer = () => {
+      fl.desde = $('#f-desde', cont).value; fl.hasta = $('#f-hasta', cont).value;
+      fl.servicio = $('#f-serv', cont).value; fl.persona = $('#f-pers', cont).value; fl.anulados = $('#f-anul', cont).checked;
+      pintar();
+    };
+    ['#f-desde', '#f-hasta', '#f-serv', '#f-anul'].forEach(s => $(s, cont).addEventListener('change', leer));
+    $('#f-pers', cont).addEventListener('input', leer);
+    const filtrar = () => {
+      const pq = Util.normalizar(fl.persona);
+      return Estado.fichajes.filter(f =>
+        (!fl.desde || f.dia >= fl.desde) && (!fl.hasta || f.dia <= fl.hasta) &&
+        (!fl.servicio || f.servicio === fl.servicio) && (fl.anulados || !f.anulado) &&
+        (!pq || Util.normalizar(Datos.etiqueta(f.personaId)).includes(pq) || (f.idOriginal && Util.normalizar(f.idOriginal).includes(pq))))
+        .sort((a, b) => b.fechaHora.localeCompare(a.fechaHora));
+    };
+    const pintar = () => {
+      const lista = filtrar();
+      const res = $('#f-res', cont);
+      if (!lista.length) { res.innerHTML = `<p class="vacio">${esc(T('fich_ninguno'))}</p>`; return; }
+      const totales = new Map();
+      for (const f of lista) {
+        if (f.anulado) continue;
+        const t = totales.get(f.dia) || { MERIENDA: 0, DUCHA: 0 };
+        t[f.servicio]++;
+        totales.set(f.dia, t);
+      }
+      const dias = [...totales.keys()].sort().reverse();
+      const sum = dias.reduce((a, d) => ({ MERIENDA: a.MERIENDA + totales.get(d).MERIENDA, DUCHA: a.DUCHA + totales.get(d).DUCHA }), { MERIENDA: 0, DUCHA: 0 });
+      const MAX = 300;
+      res.innerHTML = `<h2>${esc(T('fich_totales'))}</h2><div class="tabla-scroll"><table>
+          <tr><th>${esc(T('fich_dia'))}</th><th class="num">${esc(T('servicio_MERIENDA'))}</th><th class="num">${esc(T('servicio_DUCHA'))}</th><th class="num">${esc(T('fich_total'))}</th></tr>
+          ${dias.map(d => { const t = totales.get(d); return `<tr><td>${esc(Util.isoADMY(d))}</td><td class="num">${t.MERIENDA}</td><td class="num">${t.DUCHA}</td><td class="num"><strong>${t.MERIENDA + t.DUCHA}</strong></td></tr>`; }).join('')}
+          <tr><th>${esc(T('fich_total'))}</th><th class="num">${sum.MERIENDA}</th><th class="num">${sum.DUCHA}</th><th class="num">${sum.MERIENDA + sum.DUCHA}</th></tr>
+        </table></div>
+        <h2>${esc(T('fich_lista', { n: lista.length }))}</h2>
+        ${lista.length > MAX ? `<p class="suave">${esc(T('fich_mostrando', { n: MAX }))}</p>` : ''}
+        <div class="tabla-scroll"><table>
+          <tr><th>${esc(T('col_fecha'))}</th><th>${esc(T('col_hora'))}</th><th>${esc(T('col_servicio'))}</th><th>${esc(T('col_persona'))}</th><th>${esc(T('col_voluntario'))}</th><th>${esc(T('col_avisos'))}</th><th></th></tr>
+          ${lista.slice(0, MAX).map((f, i) => `<tr class="${f.anulado ? 'anulado' : ''}">
+            <td>${esc(Util.isoADMY(f.dia))}</td><td>${esc(Util.hora(f.fechaHora))}</td><td>${esc(T('servicio_' + f.servicio))}</td>
+            <td>${esc(Datos.etiqueta(f.personaId))}</td><td>${esc(f.voluntario)}</td>
+            <td>${Secciones.htmlAvisos(f)}</td>
+            <td>${f.anulado || f.consolidado ? '' : `<div class="fila" style="margin:0;gap:6px">
+              <button class="btn mini" data-c="${i}">${esc(T('fich_corregir'))}</button>
+              <button class="btn mini peligro" data-a="${i}">${esc(T('fich_anular'))}</button></div>`}</td></tr>`).join('')}
+        </table></div>`;
+      $$('[data-a]', res).forEach(b => b.addEventListener('click', () => UI.conError(async () => {
+        const f = lista[+b.dataset.a];
+        const motivo = await UI.modal({
+          titulo: T('fich_anular_titulo'),
+          cuerpo: `<p>${esc(Datos.etiqueta(f.personaId))} · ${esc(Util.fechaHora(f.fechaHora))} · ${esc(T('servicio_' + f.servicio))}</p>
+            <p>${esc(T('fich_anular_texto'))}</p><label for="m-mot">${esc(T('fich_motivo'))}</label><input type="text" id="m-mot" autocomplete="off">`,
+          botones: [{ texto: T('cancelar'), valor: null }, { texto: T('fich_anular'), clase: 'primario peligro', antes: m => $('#m-mot', m).value.trim() }],
+        });
+        if (motivo === null) return;
+        await Fichajes.anular(f, motivo);
+        pintar();
+      })));
+      $$('[data-c]', res).forEach(b => b.addEventListener('click', () => UI.conError(async () => {
+        if (await Secciones.corregir(lista[+b.dataset.c])) pintar();
+      })));
+    };
+    $('#f-exp', cont).addEventListener('click', () => {
+      const lista = filtrar();
+      const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO'];
+      const filas = lista.slice().reverse().map(f => [f.personaId, f.idOriginal || '', f.servicio, Util.isoADMY(f.dia), Util.hora(f.fechaHora),
+        f.voluntario, f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '', f.anulado ? 'SI' : '']);
+      Util.descargar(`fichajes-${fl.desde || 'inicio'}-a-${fl.hasta || 'hoy'}.csv`, Util.generarCSV(cab, filas));
+    });
+    pintar();
+  },
+  htmlAvisos(f) {
+    const t = [];
+    if (f.anulado) t.push(`<span class="tag gris" title="${esc(f.motivoAnulacion || '')}">${esc(T('aviso_anulado'))}</span>`);
+    if (f.revisarEstado) t.push(`<span class="tag baja">${esc(T('aviso_revisar'))}</span>`);
+    if (f.repetidoConfirmado) t.push(`<span class="tag av">${esc(T('aviso_repetido'))}</span>`);
+    if (f.idOriginal) t.push(`<span class="tag tmp">${esc(T('aviso_era', { id: f.idOriginal }))}</span>`);
+    if (f.historialCambios && f.historialCambios.length) {
+      t.push(`<div class="suave pequeno">${esc(T('fich_cambios', { c: f.historialCambios.map(h => `${Util.fechaHora(h.fechaHora)} ${h.cambio}`).join(' | ') }))}</div>`);
+    }
+    return t.join(' ');
+  },
+  async corregir(f) {
+    let servicio = f.servicio, entrada = null;
+    const ok = await UI.modal({
+      titulo: T('fich_corregir_titulo'),
+      cuerpo: `<p>${esc(Util.fechaHora(f.fechaHora))}</p><p id="c-pers">${esc(T('fich_persona_actual', { p: Datos.etiqueta(f.personaId) }))}</p>
+        <label>${esc(T('col_servicio'))}</label>
+        <div class="segmentado" id="c-serv">${['MERIENDA', 'DUCHA'].map(s => `<button class="btn ${s === servicio ? 'activo' : ''}" data-s="${s}">${esc(T('servicio_' + s))}</button>`).join('')}</div>
+        <label for="c-q">${esc(T('fich_corregir_persona'))}</label><input type="search" id="c-q" autocomplete="off" spellcheck="false">
+        <div class="resultados" id="c-res"></div>`,
+      botones: [{ texto: T('cancelar'), valor: false }, { texto: T('guardar'), clase: 'primario', valor: true }],
+      alAbrir: m => {
+        $$('#c-serv .btn', m).forEach(b => b.addEventListener('click', () => {
+          servicio = b.dataset.s;
+          $$('#c-serv .btn', m).forEach(x => x.classList.toggle('activo', x === b));
+        }));
+        $('#c-q', m).addEventListener('input', e => {
+          const rs = Busqueda.buscar(e.target.value, { limite: 5 });
+          $('#c-res', m).innerHTML = rs.map((r, i) => `<button class="resultado" data-i="${i}">${Pantallas.htmlPersona(r.entrada)}</button>`).join('');
+          $$('#c-res .resultado', m).forEach(b => b.addEventListener('click', () => {
+            entrada = rs[+b.dataset.i].entrada;
+            $('#c-pers', m).innerHTML = `<strong>${esc(T('fich_persona_nueva', { p: Datos.etiqueta(entrada.id) }))}</strong>`;
+            $('#c-res', m).innerHTML = ''; $('#c-q', m).value = '';
+          }));
+        });
+      },
+    });
+    if (!ok) return false;
+    return Fichajes.corregir(f, { servicio, entrada });
+  },
+
+  // ---------- Temporales ----------
+  temporales(cont) {
+    const pend = Estado.temporales.filter(t => t.estado === 'pendiente').sort((a, b) => a.id.localeCompare(b.id));
+    const fus = Estado.temporales.length - pend.length;
+    const nFich = id => Estado.fichajes.filter(f => f.personaId === id && !f.anulado).length;
+    cont.innerHTML = `<h2>${esc(T('tmp_titulo', { n: pend.length }))}</h2>
+      ${pend.length ? `<button class="btn primario" id="t-exp">${esc(T('tmp_exportar'))}</button>
+        <p class="suave pequeno">${esc(T('tmp_aviso_export'))}</p>
+        ${pend.map(t => `<div class="caja"><strong>${esc(t.id)} · ${esc(`${t.nombre} ${t.apellidos}`)}</strong>
+          <div class="res-detalle">${esc([t.fechaNac ? Util.isoADMY(t.fechaNac) : T('nacido_desconocido'), t.documento ? T('doc', { d: Util.colaDoc(t.documento) }) : T('sin_doc'), t.sexo].filter(Boolean).join(' · '))}</div>
+          <div class="suave pequeno">${esc(T('tmp_creado', { f: Util.fechaHora(t.creado), v: t.creadoPor || '—' }))} · ${esc(T('tmp_fichajes', { n: nFich(t.id) }))}</div>
+          ${t.observaciones ? `<p class="pequeno">${esc(t.observaciones)}</p>` : ''}</div>`).join('')}`
+        : `<p class="vacio">${esc(T('tmp_ninguno'))}</p>`}
+      ${fus ? `<p class="suave">${esc(T('tmp_fusionados', { n: fus }))}</p>` : ''}`;
+    if ($('#t-exp', cont)) $('#t-exp', cont).addEventListener('click', () => {
+      const cab = ['ID_PROVISIONAL', 'NOMBRE', 'APELLIDOS', 'SEXO', 'F. NACIMIENTO', 'DNI', 'OBSERVACIONES', 'FECHA_REGISTRO', 'REGISTRADO_POR', 'NUM_FICHAJES'];
+      const filas = pend.map(t => [t.id, t.nombre, t.apellidos, t.sexo, Util.isoADMY(t.fechaNac), t.documento, t.observaciones,
+        Util.fechaHora(t.creado), t.creadoPor, nFich(t.id)]);
+      Util.descargar(`temporales-pendientes-${Util.diaLocal()}.csv`, Util.generarCSV(cab, filas));
+    });
+  },
+
+  // ---------- Copias ----------
+  async copias(cont) {
+    const ultima = await repo().leerMeta('ultimaCopia');
+    cont.innerHTML = `<div class="caja aviso">${esc(T('aviso_borrado_chrome'))}</div>
+      <p><strong>${esc(T('copia_ultima', { f: ultima ? Util.fechaHora(ultima) : T('copia_nunca') }))}</strong></p>
+      <p>${esc(T('copia_intro'))}</p>
+      <button class="btn grande primario" id="cp-exp">${esc(T('copia_exportar'))}</button>
+      <h2>${esc(T('copia_restaurar'))}</h2>
+      <p>${esc(T('copia_restaurar_intro'))}</p>
+      <label class="btn bloque" for="cp-file">${esc(T('copia_elegir'))}</label>
+      <input type="file" id="cp-file" accept=".heura,application/json,application/octet-stream" hidden>
+      <div id="cp-res"></div>`;
+    $('#cp-exp', cont).addEventListener('click', () => UI.conError(async () => {
+      const pin = await UI.pedirPin(T('copia_pin'), 'coord');
+      if (!pin) return;
+      UI.ocupado();
+      await Copias.exportar(pin);
+      UI.libre();
+      await UI.alerta(T('copia_hecha'));
+      if (Estado.clave) Pantallas.coordinacion('copias');
+    }));
+    $('#cp-file', cont).addEventListener('change', e => UI.conError(async () => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const texto = await file.text();
+      const pin = await UI.modal({
+        titulo: T('copia_pin_copia'),
+        cuerpo: UI.htmlTeclado(),
+        botones: [{ texto: T('cancelar'), valor: null }],
+        alAbrir: (m, cerrar) => UI.montarTeclado(m, async (p, c) => {
+          c.error(T('desb_comprobando'));
+          try { const r = await Cripto.descifrarCopia(texto, p); cerrar({ pin: p, r }); }
+          catch (err) { c.error(err.message === 'formato' ? T('copia_formato') : T('copia_pin_mal')); }
+        }),
+      });
+      if (!pin) return;
+      const d = pin.r.datos;
+      const resumen = T('copia_contenido', { f: Util.fechaHora(pin.r.creada), p: (d.personas || []).filter(p => !p.archivada).length, t: (d.temporales || []).length, n: (d.fichajes || []).length });
+      if (!await UI.confirmar(resumen + '\n\n' + T('copia_conf1'), { titulo: T('copia_restaurar'), aceptar: T('copia_restaurar_si'), peligro: true })) return;
+      if (!await UI.confirmar(T('copia_conf2'), { titulo: T('copia_restaurar'), aceptar: T('copia_restaurar_si'), peligro: true })) return;
+      UI.ocupado();
+      await Copias.restaurar(d);
+      UI.libre();
+      await UI.alerta(T('copia_restaurada'));
+      if (Estado.clave) Pantallas.coordinacion('copias');
+    }));
+  },
+
+  // ---------- Ajustes ----------
+  async ajustes(cont) {
+    let estadoPers = T('aj_no_disponible');
+    if (navigator.storage && navigator.storage.persisted) {
+      estadoPers = (await navigator.storage.persisted()) ? T('aj_concedido') : T('aj_no_concedido');
+    }
+    const pend = Estado.temporales.filter(t => t.estado === 'pendiente').length;
+    cont.innerHTML = `<h2>${esc(T('aj_persistente'))}</h2><p>${esc(estadoPers)}</p>
+      <button class="btn" id="aj-pers">${esc(T('aj_solicitar'))}</button>
+      <h2>${esc(T('aj_pines'))}</h2>
+      <div class="fila"><button class="btn" id="aj-pa">${esc(T('aj_cambiar_acceso'))}</button>
+        <button class="btn" id="aj-pc">${esc(T('aj_cambiar_coord'))}</button></div>
+      <h2>${esc(T('aj_datos'))}</h2>
+      <p>${esc(T('aj_resumen', { p: Estado.personas.filter(p => !p.archivada).length, t: pend, f: Estado.fichajes.length }))}</p>
+      <p class="suave">${esc(T('aj_version', { v: VERSION_APP }))}</p>
+      <div class="caja aviso">${esc(T('aviso_borrado_chrome'))}</div>
+      <div class="caja peligro"><h2 style="margin-top:0">${esc(T('aj_borrar'))}</h2><p>${esc(T('aj_borrar_intro'))}</p>
+        <button class="btn peligro" id="aj-borrar">${esc(T('aj_borrar'))}</button></div>`;
+    $('#aj-pers', cont).addEventListener('click', () => UI.conError(async () => {
+      await Sesion.pedirPersistencia();
+      Pantallas.coordinacion('ajustes');
+    }));
+    const cambiar = (tipo, titulo, distintoDe) => UI.conError(async () => {
+      const nuevo = await UI.pedirPinNuevo(titulo, distintoDe);
+      if (!nuevo) return;
+      UI.ocupado();
+      await Sesion.cambiarPin(tipo, nuevo);
+      UI.libre();
+      await UI.alerta(T('aj_pin_cambiado') + (tipo === 'coord' ? ' ' + T('aj_coord_aviso') : ''));
+    });
+    $('#aj-pa', cont).addEventListener('click', () => cambiar('acceso', T('aj_cambiar_acceso'), 'coord'));
+    $('#aj-pc', cont).addEventListener('click', () => cambiar('coord', T('aj_cambiar_coord'), 'acceso'));
+    $('#aj-borrar', cont).addEventListener('click', () => UI.conError(async () => {
+      if (!await UI.confirmar(T('aj_borrar_conf1'), { titulo: T('aj_borrar'), aceptar: T('continuar'), peligro: true })) return;
+      const ok = await UI.modal({
+        titulo: T('aj_borrar'),
+        cuerpo: `<p>${esc(T('aj_borrar_conf2'))}</p><input type="text" id="b-pal" autocomplete="off" autocapitalize="characters">`,
+        botones: [{ texto: T('cancelar'), valor: false }, {
+          texto: T('aj_borrar_si'), clase: 'primario peligro',
+          antes: m => $('#b-pal', m).value.trim() === T('aj_borrar_palabra') ? true : false,
+        }],
+        alAbrir: m => $('#b-pal', m).focus(),
+      });
+      if (!ok) return;
+      UI.ocupado();
+      await repo().borrarTodo();
+      location.reload();
+    }));
+  },
+};
+
+/* =====================================================================
+   Arranque, bloqueo por inactividad y service worker
+   ===================================================================== */
+const App = {
+  async iniciar() {
+    if (!window.isSecureContext || !window.crypto || !crypto.subtle) {
+      UI.mostrar(`<h1>${esc(T('app_nombre'))}</h1><div class="caja peligro">${esc(T('error_sin_https'))}</div>`);
+      return;
+    }
+    if (!window.indexedDB) {
+      UI.mostrar(`<h1>${esc(T('app_nombre'))}</h1><div class="caja peligro">${esc(T('error_sin_indexeddb'))}</div>`);
+      return;
+    }
+    App.registrarSW();
+    const actividad = () => { Estado.ultimaActividad = Date.now(); };
+    ['pointerdown', 'keydown', 'input', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, actividad, { passive: true, capture: true }));
+    const comprobar = () => {
+      if (Estado.clave && Date.now() - Estado.ultimaActividad > Sesion.INACTIVIDAD_MS) Sesion.bloquear(true);
+    };
+    setInterval(comprobar, 10000);
+    document.addEventListener('visibilitychange', comprobar);
+    try {
+      await repo().conectar();
+      if (await Sesion.estaConfigurada()) Pantallas.desbloqueo(); else Pantallas.configuracion();
+    } catch (e) {
+      console.error(e);
+      UI.mostrar(`<h1>${esc(T('app_nombre'))}</h1><div class="caja peligro">${esc(T('error_sin_indexeddb'))}<br><small>${esc(e && e.message)}</small></div>`);
+    }
+  },
+  registrarSW() {
+    if (!('serviceWorker' in navigator)) return;
+    let pedido = false;
+    const avisar = w => {
+      const a = $('#aviso-version');
+      a.innerHTML = `<span>${esc(T('version_nueva'))}</span><button class="btn primario">${esc(T('version_recargar'))}</button>`;
+      a.hidden = false;
+      $('button', a).addEventListener('click', () => { pedido = true; w.postMessage('activar'); });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (pedido) location.reload(); });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) avisar(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) avisar(w); });
+      });
+    }).catch(e => console.warn('Service worker no registrado', e));
+  },
+};
+
+if (typeof document !== 'undefined' && document.getElementById('app')) App.iniciar();
+</script>
+</body>
+</html>

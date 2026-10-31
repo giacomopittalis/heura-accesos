@@ -1,0 +1,124 @@
+# Heura Accesos
+
+App para registrar quién entra a la **MERIENDA** y a la **DUCHA**. Funciona en Chrome (PC y tablet Android), también sin internet una vez instalada.
+
+**Los datos nunca salen del dispositivo.** En internet solo está el programa. La lista de personas y los registros se guardan cifrados dentro de la tablet.
+
+> ⚠️ **Si se olvidan los PIN, los datos no se pueden recuperar.** Nadie puede recuperarlos, tampoco quien hizo la app. Apuntad los PIN en un lugar seguro y haced copias de seguridad a menudo.
+
+> ⚠️ **Borrar los datos de Chrome o desinstalar la app elimina toda la información** que no esté guardada en una copia de seguridad.
+
+---
+
+## Qué es una "PWA"
+
+Es una página web que se puede **instalar** como si fuera una aplicación. Tiene icono propio, se abre a pantalla completa y funciona sin conexión. No hace falta Play Store. Chrome la descarga una vez y la guarda en la tablet.
+
+## Ficheros
+
+| Fichero | Para qué sirve |
+|---|---|
+| `index.html` | La app completa |
+| `manifest.json` | Nombre e icono para poder instalarla |
+| `sw.js` | Guarda la app en la tablet para que funcione sin internet |
+| `icon-192.png`, `icon-512.png` | Iconos |
+| `usuarios_sinteticos.csv` | Lista de **100 personas inventadas** para hacer pruebas |
+
+**Nunca subáis a GitHub un CSV con datos reales.** El fichero `.gitignore` ya lo impide, salvo para `usuarios_sinteticos.csv`.
+
+---
+
+## 1. Publicarla en GitHub Pages (una sola vez)
+
+1. Crea una cuenta en <https://github.com> (puede ser la de la asociación).
+2. Pulsa **New repository**. Ponle un nombre, por ejemplo `heura-accesos`, márcalo como **Public** y pulsa **Create repository**.
+3. Pulsa **uploading an existing file** y arrastra estos ficheros: `index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md` y `.gitignore`. Pulsa **Commit changes**.
+4. Ve a **Settings → Pages**. En *Branch* elige `main` y la carpeta `/ (root)`, y pulsa **Save**.
+5. Espera uno o dos minutos. Arriba aparecerá la dirección, por ejemplo `https://NOMBRE-CUENTA.github.io/heura-accesos/`.
+
+El repositorio es público, pero **solo contiene el programa, ningún dato**.
+
+### Publicar una versión nueva
+
+1. Sube los ficheros cambiados igual que en el paso 3.
+2. **Importante:** abre `sw.js` y cambia el número de `VERSION` (por ejemplo, de `v1.0.0` a `v1.0.1`). Si no lo cambias, las tablets siguen usando la versión antigua.
+3. La próxima vez que se abra la app con internet, aparecerá el aviso "Hay una versión nueva" con un botón **Actualizar**. Los datos no se pierden al actualizar.
+
+## 2. Instalarla en la tablet o el PC
+
+1. Abre **Chrome** y entra en la dirección de GitHub Pages.
+2. **Tablet Android:** menú **⋮** → **Instalar aplicación** (o **Añadir a pantalla de inicio**).
+   **PC:** pulsa el icono de instalar en la barra de direcciones, o menú **⋮** → **Guardar y compartir** → **Instalar página como aplicación**.
+3. A partir de ahora, ábrela siempre desde el icono **Heura Accesos**.
+4. La primera vez pedirá crear dos PIN:
+   - **PIN de acceso:** lo usan los voluntarios en la puerta.
+   - **PIN de coordinación:** sirve para importar, exportar, consultar el histórico, hacer copias y cambiar ajustes.
+5. En **Coordinación → Ajustes** comprueba que **Almacenamiento persistente** diga "Concedido". Si no lo dice, pulsa **Solicitarlo otra vez**. Con la app instalada, Chrome normalmente lo concede.
+
+No uses el modo incógnito: al cerrarlo se borra todo.
+
+## 3. Importar la lista de ClinicCloud
+
+1. En ClinicCloud, exporta los contactos a CSV. Deben estar estas columnas: `IDCONTACTO; ESTADO; NOMBRE; APELLIDOS; SEXO; F. NACIMIENTO; DNI; MOTIVO`. Si hay otras columnas, la app las ignora.
+2. En la app: **Coordinación** → PIN de coordinación → **Importar CSV** → **Elegir fichero CSV**.
+3. Revisa el resumen (personas cargadas, voluntarios excluidos, filas con errores) y pulsa **Importar ahora**.
+4. Si hay registros temporales que parecen la misma persona que alguien nuevo del fichero, la app los propone. Marca los correctos y pulsa **Fusionar las marcadas**: sus registros pasan al IDCONTACTO definitivo.
+5. **Borra el CSV del ordenador o la tablet** cuando termines. Contiene datos personales sin cifrar.
+
+Qué conviene saber:
+- Quien tenga "volunt" en MOTIVO (Voluntari, Voluntària…) no se importa.
+- Importar sustituye la lista, pero **nunca borra los registros de entrada**.
+- Se aceptan los ficheros en UTF-8 y en Windows-1252.
+
+Para probar sin datos reales, importa `usuarios_sinteticos.csv`.
+
+## 4. Uso diario en la puerta
+
+1. Abre la app y escribe el PIN de acceso.
+2. Escribe tu nombre (opcional) y toca **MERIENDA** o **DUCHA**.
+3. Escribe parte del nombre, de los apellidos o del documento. Toca a la persona y pulsa **Registrar entrada**.
+4. La pantalla se pone verde durante 2 segundos. Si te has equivocado, pulsa **Deshacer**.
+5. Si la persona no aparece, pulsa **No está en la lista** y rellena lo mínimo. La app enseña primero personas parecidas, para no duplicar a nadie.
+
+Además:
+- Si alguien ya entró hoy en ese servicio, la app avisa, pero deja registrarle otra vez.
+- Si la ficha está de **Baja**, se registra igualmente y se marca para revisar.
+- La app se bloquea sola tras 5 minutos sin uso.
+
+## 5. Copias de seguridad
+
+**Hacer una copia** (al menos una vez por semana; la app avisa si pasan más de 7 días):
+1. **Coordinación → Copias → Exportar copia completa** y confirma el PIN de coordinación.
+2. Se descarga un fichero `heura-copia-FECHA.heura`. Va cifrado con el PIN de coordinación.
+3. Guárdalo **fuera de la tablet**: un USB, el ordenador de la asociación o una carpeta en la nube.
+
+**Restaurar una copia** (tablet nueva, app reinstalada o datos borrados):
+1. Instala la app y crea los PIN (pueden ser nuevos).
+2. **Coordinación → Copias → Elegir fichero de copia**.
+3. Escribe el **PIN de coordinación que había cuando se hizo la copia** y confirma dos veces.
+4. Se sustituyen todos los datos del dispositivo por los de la copia.
+
+## 6. Si se olvida un PIN
+
+- **Si se olvida el PIN de acceso**, escribe el PIN de coordinación en la pantalla de desbloqueo. Entrarás directamente en **Ajustes** y podrás poner un PIN de acceso nuevo.
+- **Si se olvida el PIN de coordinación**, la puerta sigue funcionando, pero ya no se puede importar, exportar, hacer copias ni cambiar ajustes. Ese PIN no se puede recuperar.
+- **Si se olvidan los dos**, los datos de la tablet **no se pueden recuperar de ninguna manera**. Hay que borrar los datos del sitio en Chrome, volver a configurar la app y restaurar la última copia, si existe y se recuerda su PIN de coordinación.
+
+Tras 10 intentos fallidos, la app obliga a esperar cada vez más entre intento e intento.
+
+## 7. Si algo falla
+
+| Problema | Qué hacer |
+|---|---|
+| No aparece la opción de instalar | Comprueba que la dirección empieza por `https://` y que usas Chrome, no otro navegador. |
+| "Esta app necesita abrirse por HTTPS" | Estás abriendo el fichero directamente. Usa la dirección de GitHub Pages. |
+| Las tablets no ven la versión nueva | ¿Cambiaste `VERSION` en `sw.js`? Abre la app con internet y pulsa **Actualizar** cuando lo proponga. |
+| El CSV da "faltan columnas" | Revisa que el export de ClinicCloud tenga las 8 columnas, separadas por punto y coma. |
+| Muchas "filas con errores" | El resumen dice la línea y el motivo, normalmente una fecha mal escrita o un ESTADO distinto de Alta o Baja. Corrígelo en ClinicCloud y vuelve a exportar. |
+| Alguien no aparece en la búsqueda | Prueba solo con el apellido o con los últimos números del documento. Si de verdad no está, usa **No está en la lista**. |
+| La app ha perdido los datos | Restaura la última copia (apartado 5). |
+| "Almacenamiento persistente: no concedido" | Instala la app (apartado 2) y vuelve a pedirlo desde Ajustes. |
+
+## Para quien quiera probarla en su ordenador
+
+En la carpeta del proyecto, ejecuta `python3 -m http.server 8000` y abre `http://localhost:8000` en Chrome.

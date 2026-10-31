@@ -4,8 +4,12 @@
 - Hecho: `.gitignore` (excluye todos los CSV salvo `usuarios_sinteticos.csv`).
 - Hecho: diseño en `DISENO.md` (modelo de datos, estructura, cifrado, búsqueda, pantallas).
 - Hecho: diseño **validado** el 31/10/2026; las decisiones están al final de `DISENO.md`.
-- **Siguiente:** programar los entregables (`usuarios_sinteticos.csv`, `index.html`, `manifest.json`,
-  `sw.js`, iconos, `README.md`).
+- Hecho: MVP v1.0.0 (`index.html`, `manifest.json`, `sw.js`, iconos, `usuarios_sinteticos.csv`, `README.md`).
+  Probado de principio a fin en Chromium.
+- **Siguiente:** probarlo en una tablet Android real y publicarlo en GitHub Pages.
+- Al cambiar `index.html`, subir `VERSION` en `sw.js` (y `VERSION_APP` en `index.html`).
+- Futuro: "cierre de cuentas" (el campo `consolidado` de los fichajes ya está preparado) y prefijo de
+  dispositivo en los TMP si se usan varias tablets.
 
 ## Reglas del proyecto
 - Idioma de la app, del README y de las conversaciones: castellano.
