@@ -23,10 +23,21 @@ Es una página web que se puede **instalar** como si fuera una aplicación. Tien
 | `sw.js` | Guarda la app en la tablet para que funcione sin internet |
 | `icon-192.png`, `icon-512.png` | Iconos |
 | `usuarios_sinteticos.csv` | Lista de **100 personas inventadas** para hacer pruebas |
+| `INSTRUCCIONES.html` | Instrucciones muy sencillas para los voluntarios (se pueden imprimir) |
+| `empaquetar.sh` | Crea el paquete `.zip` para repartir (ver "El paquete") |
 
 **Nunca subáis a GitHub un CSV con datos reales.** El fichero `.gitignore` ya lo impide, salvo para `usuarios_sinteticos.csv`.
 
 ---
+
+## El paquete (para cualquier ordenador)
+
+Ejecuta `sh empaquetar.sh`. Se crea `dist/heura-accesos-vX.Y.Z.zip` con la app, las instrucciones fáciles y el CSV de prueba.
+
+- **En un ordenador:** basta con extraer el zip y abrir `index.html` con Google Chrome. No hace falta internet ni servidor. En este modo no se puede "instalar" como app, pero funciona igual. Los datos quedan en ese Chrome, así que no hay que mover ni renombrar la carpeta después.
+- **En una tablet:** Chrome para Android no abre bien ficheros sueltos. Hay que publicar la app en GitHub Pages (apartado 1) y darle a la tablet esa dirección.
+
+Todo esto está explicado paso a paso en `INSTRUCCIONES.html`.
 
 ## 1. Publicarla en GitHub Pages (una sola vez)
 
@@ -66,7 +77,8 @@ No uses el modo incógnito: al cerrarlo se borra todo.
 5. **Borra el CSV del ordenador o la tablet** cuando termines. Contiene datos personales sin cifrar.
 
 Qué conviene saber:
-- Quien tenga "volunt" en MOTIVO (Voluntari, Voluntària…) no se importa.
+- De momento, la lista de ClinicCloud no distingue voluntarios de usuarios, así que **se usa la misma lista para elegir al voluntario que registra**.
+- Quien tenga "volunt" en MOTIVO (Voluntari, Voluntària…) se importa marcado como voluntario o voluntaria. Sale primero al elegir quién registra y no sale al registrar entradas.
 - Importar sustituye la lista, pero **nunca borra los registros de entrada**.
 - Se aceptan los ficheros en UTF-8 y en Windows-1252.
 
@@ -75,10 +87,12 @@ Para probar sin datos reales, importa `usuarios_sinteticos.csv`.
 ## 4. Uso diario en la puerta
 
 1. Abre la app y escribe el PIN de acceso.
-2. Escribe tu nombre (opcional) y toca **MERIENDA** o **DUCHA**.
-3. Escribe parte del nombre, de los apellidos o del documento. Toca a la persona y pulsa **Registrar entrada**.
-4. La pantalla se pone verde durante 2 segundos. Si te has equivocado, pulsa **Deshacer**.
-5. Si la persona no aparece, pulsa **No está en la lista** y rellena lo mínimo. La app enseña primero personas parecidas, para no duplicar a nadie.
+2. En **Voluntario/a que registra**, busca tu nombre en la lista y tócalo. **Es obligatorio.**
+3. Toca **MERIENDA** o **DUCHA**.
+4. Escribe parte del nombre, de los apellidos o del documento. Toca a la persona y pulsa **Registrar entrada**.
+5. La pantalla se pone verde durante 2 segundos. Si te has equivocado, pulsa **Deshacer**.
+6. La **lista de hoy** está siempre a la vista, a la derecha o debajo, con un **contador de accesos**. Cada persona registrada se añade arriba.
+7. Si la persona no aparece, pulsa **No está en la lista** y rellena lo mínimo. La app enseña primero personas parecidas, para no duplicar a nadie.
 
 Además:
 - Si alguien ya entró hoy en ese servicio, la app avisa, pero deja registrarle otra vez.

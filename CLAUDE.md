@@ -6,6 +6,9 @@
 - Hecho: diseño **validado** el 31/10/2026; las decisiones están al final de `DISENO.md`.
 - Hecho: MVP v1.0.0 (`index.html`, `manifest.json`, `sw.js`, iconos, `usuarios_sinteticos.csv`, `README.md`).
   Probado de principio a fin en Chromium.
+- Hecho: v1.1.0. Lista del día con contador, voluntario obligatorio elegido de la lista y paquete
+  (`empaquetar.sh` + `INSTRUCCIONES.html`). **Cambia el encargo original:** los voluntarios ya no se
+  descartan al importar, se marcan (ver final de `DISENO.md`).
 - **Siguiente:** probarlo en una tablet Android real y publicarlo en GitHub Pages.
 - Al cambiar `index.html`, subir `VERSION` en `sw.js` (y `VERSION_APP` en `index.html`).
 - Futuro: "cierre de cuentas" (el campo `consolidado` de los fichajes ya está preparado) y prefijo de

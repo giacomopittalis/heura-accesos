@@ -3,3 +3,6 @@
 *.CSV
 # ...salvo el fichero de prueba con datos ficticios
 !usuarios_sinteticos.csv
+
+# Paquetes generados con empaquetar.sh
+dist/

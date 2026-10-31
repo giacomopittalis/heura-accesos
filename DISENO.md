@@ -127,3 +127,12 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 9. **Varias tablets:** el prefijo de dispositivo queda para más adelante. IDs `TMP-0001`, `TMP-0002`…
 10. **Nombre e icono:** "Heura Accesos", con icono y colores neutros.
 11. **Fin del día:** medianoche, hora local del dispositivo.
+
+## Cambios posteriores (31/10/2026, v1.1.0)
+
+- **Lista del día siempre visible** en la pantalla de registro, con contador de accesos del servicio activo (y número de personas distintas si alguien repite). Lo anulado no cuenta.
+- **Voluntario obligatorio, elegido de la misma lista de ClinicCloud**, porque de momento esa lista no distingue voluntarios de usuarios. Se guarda `voluntarioId` y nombre en cada fichaje.
+  - Las filas con "volunt" en MOTIVO **ya no se descartan**: se importan con `voluntario: true`. Salen primero al elegir quién registra y no salen al registrar entradas.
+  - El CSV de fichajes exporta `ID_VOLUNTARIO` en lugar del nombre (información mínima).
+  - Pendiente para el futuro: distinguir voluntarios de usuarios en origen.
+- **Paquete para cualquier ordenador:** `empaquetar.sh` crea un zip con la app e `INSTRUCCIONES.html`. En un PC funciona abriendo `index.html` directamente con Chrome (`file://`, sin service worker). En tablet hace falta la dirección de GitHub Pages.

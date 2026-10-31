@@ -19,7 +19,7 @@
 html, body { margin: 0; background: var(--fondo); color: var(--texto);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 18px; line-height: 1.4;
   -webkit-tap-highlight-color: transparent; }
-#app { max-width: 920px; margin: 0 auto; padding: 16px 16px 48px; }
+#app { max-width: 1200px; margin: 0 auto; padding: 16px 16px 48px; }
 h1 { font-size: 1.6rem; margin: .2em 0 .6em; }
 h2 { font-size: 1.3rem; margin: 1em 0 .5em; }
 p { margin: .5em 0; }
@@ -118,6 +118,20 @@ tr.anulado td:last-child, tr.anulado td:nth-last-child(2) { text-decoration: non
 #aviso-version { position: fixed; left: 16px; right: 16px; bottom: 16px; background: #222; color: #fff; padding: 12px 16px; border-radius: 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; z-index: 70; }
 #aviso-version .btn { min-height: 44px; }
 .pie-aviso { margin-top: 28px; font-size: .9rem; color: var(--suave); border-top: 1px solid var(--borde); padding-top: 12px; }
+.pantalla-busqueda { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .pantalla-busqueda { grid-template-columns: 1.35fr 1fr; } }
+.hoy { background: #fff; border: 2px solid var(--borde); border-radius: var(--radio); padding: 14px 16px; }
+@media (min-width: 900px) { .hoy { position: sticky; top: 12px; max-height: calc(100vh - 140px); overflow: auto; } }
+.hoy h2 { margin: 0; font-size: 1.15rem; }
+.contador { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 10px; }
+.contador .num { font-size: 3rem; font-weight: 800; line-height: 1; color: var(--primario); }
+.hoy ol { list-style: none; margin: 0; padding: 0; }
+.hoy li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--borde); }
+.hoy li .h { color: var(--suave); font-variant-numeric: tabular-nums; flex: none; }
+.hoy li.nuevo { animation: resaltar 2.5s ease-out; }
+@keyframes resaltar { from { background: #c8e6c9; } to { background: transparent; } }
+.operador { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.operador .nombre { font-size: 1.3rem; font-weight: 700; }
 ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 @media (max-width: 560px) {
   html, body { font-size: 17px; }
@@ -134,7 +148,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.0.0';
+const VERSION_APP = '1.1.0';
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
@@ -175,8 +189,16 @@ const TEXTOS = {
 
     inicio_servicio: '¿Qué servicio vas a registrar?',
     servicio_MERIENDA: 'MERIENDA', servicio_DUCHA: 'DUCHA',
-    inicio_voluntario: 'Tu nombre (opcional, se recuerda en este dispositivo)',
-    inicio_voluntario_ph: 'Nombre del voluntario o voluntaria',
+    inicio_voluntario: 'Voluntario/a que registra *',
+    inicio_voluntario_ph: 'Busca tu nombre en la lista',
+    inicio_voluntario_nota: 'Se elige de la lista de ClinicCloud y se recuerda en este dispositivo.',
+    inicio_voluntario_cambiar: 'Cambiar',
+    inicio_voluntario_falta: 'Antes de elegir el servicio, indica quién registra.',
+    etiqueta_voluntario: 'Voluntario/a',
+    hoy_titulo: 'Hoy en {s}',
+    hoy_accesos: 'accesos',
+    hoy_personas: '{n} personas distintas',
+    hoy_vacio: 'Todavía no hay registros hoy.',
     inicio_coordinacion: 'Coordinación',
     inicio_aviso_copia: 'Hace {d} días que no se hace una copia de seguridad.',
     inicio_aviso_copia_nunca: 'Todavía no se ha hecho ninguna copia de seguridad.',
@@ -230,8 +252,8 @@ const TEXTOS = {
     imp_elegir: 'Elegir fichero CSV',
     imp_analizando: 'Leyendo el fichero…',
     imp_resumen_previo: 'Resumen del fichero «{f}»',
-    imp_cargados: 'Personas usuarias: {n}',
-    imp_voluntarios: 'Voluntarios excluidos: {n}',
+    imp_cargados: 'Personas importadas: {n}',
+    imp_voluntarios: 'De ellas, marcadas como voluntarias (MOTIVO con «volunt»): {n}',
     imp_errores: 'Filas con errores (no se importan): {n}',
     imp_codificacion: 'Codificación detectada: {c}',
     imp_sustituira: 'Se sustituirá la lista actual ({n} personas). Los fichajes no se tocan.',
@@ -669,8 +691,8 @@ const Estado = {
   repo: new RepositorioIndexedDB(),
   clave: null,
   personas: [], temporales: [], fichajes: [],
-  indice: [], nombres: new Map(),
-  config: { servicio: null, voluntario: '' },
+  indice: [], indiceVoluntarios: [], nombres: new Map(),
+  config: { servicio: null, voluntario: '', voluntarioId: '' },
   coordinacion: false,
   ultimaActividad: Date.now(),
   filtros: null,
@@ -734,8 +756,8 @@ const Sesion = {
   bloquear(porInactividad = false) {
     Estado.clave = null;
     repo().cerrar();
-    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], nombres: new Map(), coordinacion: false, filtros: null });
-    Estado.config = { servicio: null, voluntario: '' };
+    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], indiceVoluntarios: [], nombres: new Map(), coordinacion: false, filtros: null });
+    Estado.config = { servicio: null, voluntario: '', voluntarioId: '' };
     UI.cerrarModal();
     UI.ocultarConfirmacion();
     Pantallas.desbloqueo(porInactividad ? T('bloqueado_inactividad') : '');
@@ -756,12 +778,14 @@ const Datos = {
       repo().personas.todas(), repo().temporales.todos(), repo().fichajes.todos(), repo().leerConfig(),
     ]);
     Estado.personas = p; Estado.temporales = t; Estado.fichajes = f;
-    Estado.config = Object.assign({ servicio: null, voluntario: '' }, c || {});
+    Estado.config = Object.assign({ servicio: null, voluntario: '', voluntarioId: '' }, c || {});
     Datos.reconstruir();
   },
   reconstruir() {
+    // Las personas marcadas como voluntarias no salen al registrar entradas, solo al elegir quién registra.
+    Estado.indiceVoluntarios = Estado.personas.filter(p => !p.archivada).map(p => Busqueda.preparar(p, 'persona'));
     Estado.indice = [
-      ...Estado.personas.filter(p => !p.archivada).map(p => Busqueda.preparar(p, 'persona')),
+      ...Estado.indiceVoluntarios.filter(e => !e.item.voluntario),
       ...Estado.temporales.filter(t => t.estado === 'pendiente').map(t => Busqueda.preparar(t, 'temporal')),
     ];
     Estado.nombres = new Map();
@@ -847,6 +871,11 @@ const Busqueda = {
 };
 
 const Fichajes = {
+  deHoy(servicio) {
+    const hoy = Util.diaLocal();
+    return Estado.fichajes.filter(f => f.dia === hoy && f.servicio === servicio && !f.anulado)
+      .sort((a, b) => b.fechaHora.localeCompare(a.fechaHora));
+  },
   ultimoHoy(personaId, servicio) {
     const hoy = Util.diaLocal();
     let ultimo = null;
@@ -860,7 +889,8 @@ const Fichajes = {
     const ahora = new Date();
     const f = {
       id: crypto.randomUUID(), personaId: entrada.id, servicio: Estado.config.servicio,
-      fechaHora: ahora.toISOString(), dia: Util.diaLocal(ahora), voluntario: Estado.config.voluntario || '',
+      fechaHora: ahora.toISOString(), dia: Util.diaLocal(ahora),
+      voluntario: Estado.config.voluntario || '', voluntarioId: Estado.config.voluntarioId || '',
       revisarEstado: entrada.tipo === 'persona' && entrada.item.estado === 'Baja',
       repetidoConfirmado: !!repetidoConfirmado, idOriginal: null,
       anulado: false, anuladoPor: null, anuladoEn: null, motivoAnulacion: '',
@@ -937,7 +967,6 @@ const Importador = {
     let voluntarios = 0;
     for (const { campos, linea } of filas.slice(1)) {
       const v = k => (campos[idx[k]] ?? '').trim();
-      if (Util.normalizar(v('motivo')).includes('volunt')) { voluntarios++; continue; }
       if (campos.length <= maxIdx) { errores.push({ linea, motivo: T('imp_err_columnas') }); continue; }
       const id = v('idcontacto');
       if (!id) { errores.push({ linea, motivo: T('imp_err_id') }); continue; }
@@ -948,9 +977,11 @@ const Importador = {
       const fechaNac = Util.fechaDMYaISO(v('f nacimiento'));
       if (fechaNac === undefined) { errores.push({ linea, motivo: T('imp_err_fecha', { v: v('f nacimiento') }) }); continue; }
       vistos.add(id);
+      const voluntario = Util.normalizar(v('motivo')).includes('volunt');
+      if (voluntario) voluntarios++;
       personas.push({
         id, estado: est === 'alta' ? 'Alta' : 'Baja', nombre: v('nombre'), apellidos: v('apellidos'),
-        sexo: v('sexo'), fechaNac, documento: v('dni'), archivada: false,
+        sexo: v('sexo'), fechaNac, documento: v('dni'), archivada: false, voluntario,
       });
     }
     return { personas, voluntarios, errores, codificacion };
@@ -968,7 +999,7 @@ const Importador = {
     await repo().guardarMeta('ultimaImportacion', new Date().toISOString());
     Estado.personas = lista;
     Datos.reconstruir();
-    const recien = nuevas.filter(p => !anteriores.has(p.id));
+    const recien = nuevas.filter(p => !anteriores.has(p.id) && !p.voluntario);
     return { archivadas: archivadas.length, propuestas: Importador.proponer(recien) };
   },
   proponer(recien) {
@@ -1266,43 +1297,98 @@ const Pantallas = {
       ${avisoCopia ? `<div class="caja aviso"><strong>${esc(avisoCopia)}</strong>
         <div class="fila"><button class="btn" id="b-copia">${esc(T('inicio_hacer_copia'))}</button></div></div>` : ''}
       ${Estado.personas.length ? '' : `<div class="caja info">${esc(T('inicio_sin_lista'))}</div>`}
+      <h2>${esc(T('inicio_voluntario'))}</h2>
+      <div id="vol-zona"></div>
       <h2>${esc(T('inicio_servicio'))}</h2>
       <div class="servicios">${['MERIENDA', 'DUCHA'].map(x =>
         `<button class="btn-servicio ${x} ${x === s ? 'activo' : ''}" data-s="${x}">${esc(T('servicio_' + x))}</button>`).join('')}</div>
-      <label for="vol">${esc(T('inicio_voluntario'))}</label>
-      <input type="text" id="vol" autocomplete="off" placeholder="${esc(T('inicio_voluntario_ph'))}" value="${esc(Estado.config.voluntario)}">
       <div class="fila" style="margin-top:28px"><button class="btn bloque" id="b-coord">${esc(T('inicio_coordinacion'))}</button></div>
       <p class="pie-aviso">${esc(T('aviso_borrado_chrome'))}</p>`);
-    const guardarVol = () => UI.conError(async () => {
-      const v = $('#vol') ? $('#vol').value.trim() : Estado.config.voluntario;
-      if (v !== Estado.config.voluntario) { Estado.config.voluntario = v; await Datos.guardarConfig(); }
-    });
-    $('#vol').addEventListener('change', guardarVol);
+    const volZona = $('#vol-zona');
+    const pintarVol = () => {
+      if (Estado.config.voluntarioId) {
+        volZona.innerHTML = `<div class="caja operador"><span class="nombre">${esc(Estado.config.voluntario)}</span>
+          <button class="btn" id="vol-cambiar">${esc(T('inicio_voluntario_cambiar'))}</button></div>`;
+        $('#vol-cambiar').addEventListener('click', () => UI.conError(async () => {
+          Estado.config.voluntario = ''; Estado.config.voluntarioId = '';
+          await Datos.guardarConfig();
+          pintarVol();
+          $('#vol-q').focus();
+        }));
+        return;
+      }
+      volZona.innerHTML = `<input type="search" id="vol-q" autocomplete="off" spellcheck="false" placeholder="${esc(T('inicio_voluntario_ph'))}" aria-label="${esc(T('inicio_voluntario_ph'))}">
+        <div class="resultados" id="vol-res"></div><p class="error" id="vol-err"></p>
+        <p class="suave pequeno">${esc(T('inicio_voluntario_nota'))}</p>`;
+      $('#vol-q').addEventListener('input', e => {
+        // Primero las personas marcadas como voluntarias
+        const rs = Busqueda.buscar(e.target.value, { items: Estado.indiceVoluntarios, limite: 30 })
+          .sort((a, b) => (b.completo - a.completo) || (!!b.entrada.item.voluntario - !!a.entrada.item.voluntario) || (b.total - a.total))
+          .slice(0, 6);
+        $('#vol-res').innerHTML = rs.map((r, i) => `<button class="resultado" data-i="${i}">${Pantallas.htmlPersona(r.entrada)}</button>`).join('');
+        $$('#vol-res .resultado').forEach(b => b.addEventListener('click', () => UI.conError(async () => {
+          const e2 = rs[+b.dataset.i].entrada;
+          Estado.config.voluntario = e2.nombre; Estado.config.voluntarioId = e2.id;
+          await Datos.guardarConfig();
+          pintarVol();
+        })));
+      });
+    };
+    // Si el voluntario guardado ya no está en la lista, hay que elegirlo otra vez
+    if (Estado.config.voluntarioId && !Estado.personas.some(p => p.id === Estado.config.voluntarioId && !p.archivada)) {
+      Estado.config.voluntario = ''; Estado.config.voluntarioId = '';
+      await Datos.guardarConfig();
+    }
+    pintarVol();
     $('#b-bloquear').addEventListener('click', () => Sesion.bloquear());
     $$('.btn-servicio').forEach(b => b.addEventListener('click', () => UI.conError(async () => {
-      await guardarVol();
+      if (!Estado.config.voluntarioId) {
+        if ($('#vol-err')) { $('#vol-err').textContent = T('inicio_voluntario_falta'); $('#vol-q').focus(); }
+        return;
+      }
       Estado.config.servicio = b.dataset.s;
       await Datos.guardarConfig();
       Pantallas.busqueda();
     })));
-    $('#b-coord').addEventListener('click', async () => { await guardarVol(); Pantallas.coordinacion('fichajes'); });
+    $('#b-coord').addEventListener('click', () => Pantallas.coordinacion('fichajes'));
     if ($('#b-copia')) $('#b-copia').addEventListener('click', () => Pantallas.coordinacion('copias'));
   },
 
   // ---------- Búsqueda y fichaje ----------
   busqueda(textoInicial = '') {
     const s = Estado.config.servicio;
-    if (!s) { Pantallas.inicio(); return; }
+    if (!s || !Estado.config.voluntarioId) { Pantallas.inicio(); return; }
     UI.mostrar(`<div class="barra ${s}">
         <div class="servicio">${esc(T('servicio_' + s))}</div>
         ${Estado.config.voluntario ? `<div class="quien">${esc(Estado.config.voluntario)}</div>` : ''}
         <button class="btn" id="b-cambiar">${esc(T('busq_cambiar'))}</button>
         <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
-      <input type="search" id="q" placeholder="${esc(T('busq_placeholder'))}" autocomplete="off" autocorrect="off"
-        autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(T('busq_placeholder'))}">
-      <div id="zona"></div>
-      <button class="btn grande" id="b-no-esta" style="margin-top:18px">${esc(T('busq_no_esta'))}</button>`);
+      <div class="pantalla-busqueda"><div>
+        <input type="search" id="q" placeholder="${esc(T('busq_placeholder'))}" autocomplete="off" autocorrect="off"
+          autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(T('busq_placeholder'))}">
+        <div id="zona"></div>
+        <button class="btn grande" id="b-no-esta" style="margin-top:18px">${esc(T('busq_no_esta'))}</button>
+      </div><aside class="hoy" id="hoy" aria-live="polite"></aside></div>`);
     const q = $('#q'), zona = $('#zona');
+    const pintarHoy = (nuevoId = null) => {
+      const caja = $('#hoy');
+      if (!caja) return;
+      const lista = Fichajes.deHoy(s);
+      const personas = new Set(lista.map(f => f.personaId)).size;
+      caja.innerHTML = `<h2>${esc(T('hoy_titulo', { s: T('servicio_' + s) }))}</h2>
+        <div class="contador"><span class="num" id="hoy-num">${lista.length}</span><span>${esc(T('hoy_accesos'))}</span></div>
+        ${personas !== lista.length ? `<p class="suave pequeno">${esc(T('hoy_personas', { n: personas }))}</p>` : ''}
+        ${lista.length ? `<ol>${lista.map(f => {
+          const tmp = String(f.personaId).startsWith('TMP-');
+          return `<li class="${f.id === nuevoId ? 'nuevo' : ''}"><span class="h">${esc(Util.hora(f.fechaHora))}</span>
+            <span>${esc(Estado.nombres.get(f.personaId) || f.personaId)}
+            ${tmp ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : ''}
+            ${f.revisarEstado ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : ''}
+            ${f.repetidoConfirmado ? `<span class="tag av">${esc(T('aviso_repetido'))}</span>` : ''}</span></li>`;
+        }).join('')}</ol>` : `<p class="vacio">${esc(T('hoy_vacio'))}</p>`}`;
+    };
+    Pantallas._pintarHoy = pintarHoy;
+    pintarHoy();
     let resultados = [];
     const pintarResultados = () => {
       resultados = Busqueda.buscar(q.value);
@@ -1328,8 +1414,10 @@ const Pantallas = {
       $('#b-registrar').addEventListener('click', () => UI.conError(async () => {
         $('#b-registrar').disabled = true;
         const f = await Fichajes.registrar(entrada, !!previo);
+        pintarHoy(f.id);
         await UI.confirmacionFichaje(f, entrada);
         if (!Estado.clave) return;
+        pintarHoy(f.id);
         q.value = ''; zona.innerHTML = ''; q.focus();
       }));
     };
@@ -1353,7 +1441,8 @@ const Pantallas = {
     ];
     return esc(partes.join(' · ')) +
       (e.tipo === 'temporal' ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : '') +
-      (e.tipo === 'persona' && it.estado === 'Baja' ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '');
+      (e.tipo === 'persona' && it.estado === 'Baja' ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '') +
+      (it.voluntario ? `<span class="tag gris">${esc(T('etiqueta_voluntario'))}</span>` : '');
   },
   htmlPersona(e) {
     return `<span class="res-nombre">${esc(e.nombre)}</span><span class="res-detalle">${Pantallas.htmlDetalle(e)}</span>`;
@@ -1423,7 +1512,9 @@ const Pantallas = {
       const entrada = await Temporales.crear({ ...d, fechaNac });
       const f = await Fichajes.registrar(entrada);
       Pantallas.busqueda();
+      Pantallas._pintarHoy(f.id);
       await UI.confirmacionFichaje(f, entrada);
+      if (Estado.clave) Pantallas._pintarHoy(f.id);
       if (Estado.clave && $('#q')) $('#q').focus();
     }));
   },
@@ -1590,9 +1681,9 @@ const Secciones = {
     };
     $('#f-exp', cont).addEventListener('click', () => {
       const lista = filtrar();
-      const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO'];
+      const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO'];
       const filas = lista.slice().reverse().map(f => [f.personaId, f.idOriginal || '', f.servicio, Util.isoADMY(f.dia), Util.hora(f.fechaHora),
-        f.voluntario, f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '', f.anulado ? 'SI' : '']);
+        f.voluntarioId || '', f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '', f.anulado ? 'SI' : '']);
       Util.descargar(`fichajes-${fl.desde || 'inicio'}-a-${fl.hasta || 'hoy'}.csv`, Util.generarCSV(cab, filas));
     });
     pintar();
