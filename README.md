@@ -79,7 +79,8 @@ No uses el modo incógnito: al cerrarlo se borra todo.
 Qué conviene saber:
 - **La columna TIPO decide** quién es quién: `Paciente` es usuario y `Otros` es voluntario. Al registrar entradas solo salen usuarios; al elegir quién registra, solo voluntarios. Si TIPO viene vacío o con otro valor, la persona se trata como usuario y el resumen lo indica.
 - **Nadie se rechaza por su ESTADO** (Activo, Baja…). Si la ficha está de Baja, la persona se registra igualmente y el registro queda marcado para revisar.
-- Si una nota u otro texto libre trae un ";" sin comillas, las columnas de esa fila se desplazan. La app lo detecta, recoloca la fila y lo dice en el resumen.
+- Una fecha de nacimiento mal escrita tampoco impide importar: los años de 2 cifras (`17/08/93`) se completan y las fechas imposibles se quedan sin fecha.
+- Si una nota u otro texto libre trae un ";" sin comillas, la app recoloca esa fila automáticamente.
 - Funciona bien con los ~2.600 contactos de la asociación. Probado con 2.700 contactos y un año de registros.
 - Todavía acepta el formato reducido antiguo (con `IDCONTACTO`, `F. NACIMIENTO` y `MOTIVO`). En ese caso, quien tenga "volunt" en MOTIVO cuenta como voluntario.
 - Importar sustituye la lista, pero **nunca borra los registros de entrada**.

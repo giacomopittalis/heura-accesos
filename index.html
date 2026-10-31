@@ -149,7 +149,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.2.1';
+const VERSION_APP = '1.2.2';
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
@@ -258,7 +258,6 @@ const TEXTOS = {
     imp_voluntarios: 'Voluntarios (TIPO «Otros»): {n}',
     imp_voluntarios_motivo: 'Voluntarios (MOTIVO con «volunt»): {n}',
     imp_tipo_desconocido: 'Con TIPO vacío o desconocido (se tratan como usuarios): {n}',
-    imp_recolocadas: 'Filas con las columnas desplazadas por un «;» dentro de un texto, recolocadas: {n}',
     imp_minimizacion: 'Solo se guardan el ID, estado, nombre, apellidos, sexo, fecha de nacimiento, documento y tipo. El resto de columnas (teléfonos, email, domicilio, notas…) se ignoran.',
     imp_errores: 'Filas con errores (no se importan): {n}',
     imp_codificacion: 'Codificación detectada: {c}',
@@ -273,7 +272,7 @@ const TEXTOS = {
     imp_err_nombre: 'falta el nombre',
     imp_estados: 'Estados en el fichero: {e}. Solo «Baja» marca los registros para revisar; nunca se rechaza a nadie por su estado.',
     imp_en_lineas: '(líneas {l})',
-    imp_err_fecha: 'fecha de nacimiento no válida («{v}»)', imp_err_columnas: 'faltan columnas en la fila',
+    imp_err_columnas: 'faltan columnas en la fila',
     imp_mas_errores: '… y {n} más.',
 
     conc_titulo: 'Conciliación de registros temporales',
@@ -422,6 +421,16 @@ const Util = {
     const f = new Date(a, mes - 1, d);
     if (f.getFullYear() !== a || f.getMonth() !== mes - 1 || f.getDate() !== d || a < 1900 || a > 2100) return undefined;
     return `${a}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  },
+  // Fecha del CSV de ClinicCloud: nunca da error. Año de 2 cifras → 19xx o 20xx (sin pasar de hoy);
+  // cualquier otra cosa rara (año de 1, 3 o 5 cifras, "Invalid DateTime"…) → sin fecha.
+  fechaCSV(s) {
+    const iso = Util.fechaDMYaISO(s);
+    if (iso !== undefined) return iso;
+    const m = String(s).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2})$/);
+    if (!m) return null;
+    const aa = +m[3], hoy = new Date().getFullYear() % 100;
+    return Util.fechaDMYaISO(`${m[1]}/${m[2]}/${aa <= hoy ? 2000 + aa : 1900 + aa}`) || null;
   },
   isoADMY(iso) {
     if (!iso) return '';
@@ -1007,8 +1016,7 @@ const Importador = {
       if (vistos.has(id)) { errores.push({ linea, motivo: T('imp_err_id_dup', { v: id }) }); continue; }
       if (!v('nombre')) { errores.push({ linea, motivo: T('imp_err_nombre') }); continue; }
       const estado = v('estado');
-      const fechaNac = Util.fechaDMYaISO(v('fecha'));
-      if (fechaNac === undefined) { errores.push({ linea, motivo: T('imp_err_fecha', { v: v('fecha') }) }); continue; }
+      const fechaNac = Util.fechaCSV(v('fecha'));
       let voluntario = false;
       if (idx.tipo >= 0) {
         const extra = campos.length - base;
@@ -1627,7 +1635,6 @@ const Secciones = {
       <p>${esc(T('imp_estados', { e: r.estados.map(([e, n]) => `${e} ${n}`).join(' · ') }))}</p>
       ${r.tipoDesconocido.length ? `<p class="naranja">${esc(T('imp_tipo_desconocido', { n: r.tipoDesconocido.length }))}
         ${esc(T('imp_en_lineas', { l: r.tipoDesconocido.slice(0, 15).join(', ') + (r.tipoDesconocido.length > 15 ? '…' : '') }))}</p>` : ''}
-      ${r.recolocadas ? `<p class="naranja">${esc(T('imp_recolocadas', { n: r.recolocadas }))}</p>` : ''}
       <p>${esc(T('imp_errores', { n: r.errores.length }))}</p>
       ${r.errores.length ? `<ul class="errores">${r.errores.slice(0, max).map(e => `<li>${esc(T('imp_linea', { l: e.linea, m: e.motivo }))}</li>`).join('')}</ul>
         ${r.errores.length > max ? `<p>${esc(T('imp_mas_errores', { n: r.errores.length - max }))}</p>` : ''}` : ''}`;

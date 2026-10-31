@@ -154,3 +154,9 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 ## Cambios posteriores (31/10/2026, v1.2.1)
 
 - **ESTADO ya no se valida.** El export real usa «Activo» y «Baja», no «Alta» y «Baja». Ninguna fila se rechaza por su estado: se guarda tal cual. Solo «Baja» (o «Inactivo») marca el fichaje como «revisar estado». El resumen de importación muestra cuántas personas hay de cada estado y en qué líneas está el TIPO vacío o desconocido.
+
+## Cambios posteriores (31/10/2026, v1.2.2)
+
+- **La fecha de nacimiento tampoco rechaza filas.** Un año de 2 cifras se completa como 19xx o 20xx, sin pasar del año actual. Cualquier otra fecha imposible (año de 1, 3 o 5 cifras, «Invalid DateTime»…) se importa sin fecha.
+- Las filas desplazadas por un «;» se siguen recolocando, pero **sin avisar**: el aviso asustaba y no hacía falta hacer nada.
+- Con el CSV real, las únicas causas de error que quedan son: falta el ID, ID repetido, falta el nombre o la fila no tiene columnas suficientes.
