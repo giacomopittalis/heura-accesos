@@ -149,7 +149,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.2.0';
+const VERSION_APP = '1.2.1';
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
@@ -270,7 +270,9 @@ const TEXTOS = {
     imp_error_vacio: 'El fichero está vacío o no tiene filas de datos.',
     imp_linea: 'Línea {l}: {m}',
     imp_err_id: 'falta IDCONTACTO', imp_err_id_dup: 'IDCONTACTO repetido ({v})',
-    imp_err_nombre: 'falta el nombre', imp_err_estado: 'ESTADO no válido («{v}»)',
+    imp_err_nombre: 'falta el nombre',
+    imp_estados: 'Estados en el fichero: {e}. Solo «Baja» marca los registros para revisar; nunca se rechaza a nadie por su estado.',
+    imp_en_lineas: '(líneas {l})',
     imp_err_fecha: 'fecha de nacimiento no válida («{v}»)', imp_err_columnas: 'faltan columnas en la fila',
     imp_mas_errores: '… y {n} más.',
 
@@ -403,6 +405,8 @@ const Util = {
     }
     return Math.min(prev[lb], max + 1);
   },
+  // El ESTADO nunca impide registrar; solo "Baja" (o "Inactivo") marca el fichaje para revisar.
+  esBaja(estado) { const e = Util.normalizar(estado); return e.includes('baja') || e.includes('inactiv'); },
   docNorm(s) { return String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); },
   colaDoc(doc) {
     const d = Util.docNorm(doc);
@@ -900,7 +904,7 @@ const Fichajes = {
       id: crypto.randomUUID(), personaId: entrada.id, servicio: Estado.config.servicio,
       fechaHora: ahora.toISOString(), dia: Util.diaLocal(ahora),
       voluntario: Estado.config.voluntario || '', voluntarioId: Estado.config.voluntarioId || '',
-      revisarEstado: entrada.tipo === 'persona' && entrada.item.estado === 'Baja',
+      revisarEstado: entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado),
       repetidoConfirmado: !!repetidoConfirmado, idOriginal: null,
       anulado: false, anuladoPor: null, anuladoEn: null, motivoAnulacion: '',
       historialCambios: [], consolidado: false,
@@ -926,7 +930,7 @@ const Fichajes = {
     if (entrada && entrada.id !== f.personaId) {
       cambios.push(T('cambio_persona', { a: f.personaId, b: entrada.id }));
       f.personaId = entrada.id;
-      f.revisarEstado = entrada.tipo === 'persona' && entrada.item.estado === 'Baja';
+      f.revisarEstado = entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado);
     }
     if (!cambios.length) return false;
     f.historialCambios.push({ fechaHora: new Date().toISOString(), voluntario: Estado.config.voluntario || '', cambio: cambios.join('; ') });
@@ -993,7 +997,8 @@ const Importador = {
     for (const f of filas.slice(1)) cuenta.set(f.campos.length, (cuenta.get(f.campos.length) || 0) + 1);
     const base = [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0][0];
     const personas = [], errores = [], vistos = new Set();
-    let usuarios = 0, voluntarios = 0, tipoDesconocido = 0, recolocadas = 0;
+    let usuarios = 0, voluntarios = 0, recolocadas = 0;
+    const tipoDesconocido = [], estados = new Map();
     for (const { campos, linea } of filas.slice(1)) {
       const v = k => (campos[idx[k]] ?? '').trim();
       if (campos.length <= maxIdx) { errores.push({ linea, motivo: T('imp_err_columnas') }); continue; }
@@ -1001,8 +1006,7 @@ const Importador = {
       if (!id) { errores.push({ linea, motivo: T('imp_err_id') }); continue; }
       if (vistos.has(id)) { errores.push({ linea, motivo: T('imp_err_id_dup', { v: id }) }); continue; }
       if (!v('nombre')) { errores.push({ linea, motivo: T('imp_err_nombre') }); continue; }
-      const est = Util.normalizar(v('estado'));
-      if (est !== 'alta' && est !== 'baja') { errores.push({ linea, motivo: T('imp_err_estado', { v: v('estado') }) }); continue; }
+      const estado = v('estado');
       const fechaNac = Util.fechaDMYaISO(v('fecha'));
       if (fechaNac === undefined) { errores.push({ linea, motivo: T('imp_err_fecha', { v: v('fecha') }) }); continue; }
       let voluntario = false;
@@ -1010,7 +1014,7 @@ const Importador = {
         const extra = campos.length - base;
         const saltos = extra > 0 ? [extra, ...Array.from({ length: extra }, (_, j) => j)] : [0];
         const j = saltos.find(d => Importador.TIPOS.has(Util.normalizar(campos[idx.tipo + d] ?? '')));
-        if (j === undefined) tipoDesconocido++;
+        if (j === undefined) tipoDesconocido.push(linea);
         else {
           voluntario = Importador.TIPOS.get(Util.normalizar(campos[idx.tipo + j]));
           if (j > 0) recolocadas++;
@@ -1018,12 +1022,14 @@ const Importador = {
       } else voluntario = Util.normalizar(v('motivo')).includes('volunt');
       if (voluntario) voluntarios++; else usuarios++;
       vistos.add(id);
+      estados.set(estado || '—', (estados.get(estado || '—') || 0) + 1);
       personas.push({
-        id, estado: est === 'alta' ? 'Alta' : 'Baja', nombre: v('nombre'), apellidos: v('apellidos'),
+        id, estado, nombre: v('nombre'), apellidos: v('apellidos'),
         sexo: idx.sexo >= 0 ? v('sexo') : '', fechaNac, documento: v('dni'), archivada: false, voluntario,
       });
     }
-    return { personas, usuarios, voluntarios, errores, codificacion, porTipo: idx.tipo >= 0, tipoDesconocido, recolocadas };
+    return { personas, usuarios, voluntarios, errores, codificacion, porTipo: idx.tipo >= 0, tipoDesconocido, recolocadas,
+      estados: [...estados.entries()].sort((a, b) => b[1] - a[1]) };
   },
   // Sustituye la lista maestra sin tocar fichajes. Devuelve propuestas de conciliación.
   async aplicar(nuevas) {
@@ -1439,7 +1445,7 @@ const Pantallas = {
     };
     const mostrarFicha = entrada => {
       const previo = Fichajes.ultimoHoy(entrada.id, s);
-      const baja = entrada.tipo === 'persona' && entrada.item.estado === 'Baja';
+      const baja = entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado);
       zona.innerHTML = `<div class="ficha">
         <div class="nombre">${esc(entrada.nombre)}</div>
         <div class="res-detalle">${Pantallas.htmlDetalle(entrada)}</div>
@@ -1480,7 +1486,7 @@ const Pantallas = {
     ];
     return esc(partes.join(' · ')) +
       (e.tipo === 'temporal' ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : '') +
-      (e.tipo === 'persona' && it.estado === 'Baja' ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '') +
+      (e.tipo === 'persona' && Util.esBaja(it.estado) ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '') +
       (it.voluntario ? `<span class="tag gris">${esc(T('etiqueta_voluntario'))}</span>` : '');
   },
   htmlPersona(e) {
@@ -1618,7 +1624,9 @@ const Secciones = {
     return `<p><strong>${esc(T('imp_cargados', { n: r.personas.length }))}</strong></p>
       <p>${esc(T('imp_usuarios', { n: r.usuarios }))}</p>
       <p>${esc(T(r.porTipo ? 'imp_voluntarios' : 'imp_voluntarios_motivo', { n: r.voluntarios }))}</p>
-      ${r.tipoDesconocido ? `<p class="naranja">${esc(T('imp_tipo_desconocido', { n: r.tipoDesconocido }))}</p>` : ''}
+      <p>${esc(T('imp_estados', { e: r.estados.map(([e, n]) => `${e} ${n}`).join(' · ') }))}</p>
+      ${r.tipoDesconocido.length ? `<p class="naranja">${esc(T('imp_tipo_desconocido', { n: r.tipoDesconocido.length }))}
+        ${esc(T('imp_en_lineas', { l: r.tipoDesconocido.slice(0, 15).join(', ') + (r.tipoDesconocido.length > 15 ? '…' : '') }))}</p>` : ''}
       ${r.recolocadas ? `<p class="naranja">${esc(T('imp_recolocadas', { n: r.recolocadas }))}</p>` : ''}
       <p>${esc(T('imp_errores', { n: r.errores.length }))}</p>
       ${r.errores.length ? `<ul class="errores">${r.errores.slice(0, max).map(e => `<li>${esc(T('imp_linea', { l: e.linea, m: e.motivo }))}</li>`).join('')}</ul>

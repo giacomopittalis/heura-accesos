@@ -150,3 +150,7 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
   - importación de unos 1,1 s;
   - desbloqueo con 40.000 fichajes (un año) de unos 3,6 s.
   No hace falta agrupar por mes de momento.
+
+## Cambios posteriores (31/10/2026, v1.2.1)
+
+- **ESTADO ya no se valida.** El export real usa «Activo» y «Baja», no «Alta» y «Baja». Ninguna fila se rechaza por su estado: se guarda tal cual. Solo «Baja» (o «Inactivo») marca el fichaje como «revisar estado». El resumen de importación muestra cuántas personas hay de cada estado y en qué líneas está el TIPO vacío o desconocido.
