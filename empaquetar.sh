@@ -9,7 +9,7 @@ python3 - "$VERSION" <<'PY'
 import sys, zipfile
 version = sys.argv[1]
 ficheros = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png",
-            "INSTRUCCIONES.html", "usuarios_sinteticos.csv"]
+            "INSTRUCCIONES.html", "PRUEBA-MVP.html", "usuarios_sinteticos.csv"]
 destino = f"dist/heura-accesos-v{version}.zip"
 with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
     for f in ficheros:
