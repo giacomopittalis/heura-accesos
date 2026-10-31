@@ -9,6 +9,11 @@
 - Hecho: v1.1.0. Lista del día con contador, voluntario obligatorio elegido de la lista y paquete
   (`empaquetar.sh` + `INSTRUCCIONES.html`). **Cambia el encargo original:** los voluntarios ya no se
   descartan al importar, se marcan (ver final de `DISENO.md`).
+- Hecho: v1.2.0. **Cambia el formato de entrada del encargo:** ahora es el export completo de contactos de
+  ClinicCloud (42 columnas); `TIPO` decide (`Paciente` = usuario, `Otros` = voluntario). Solo se guardan
+  ID, estado, nombre, apellidos, sexo, fecha, documento y tipo. ~2.642 contactos reales: rendimiento medido.
+- La persona responsable pegó en el chat una fila real (sus propios datos) para mostrar el formato:
+  no copiarla nunca a ficheros ni pruebas.
 - **Siguiente:** probarlo en una tablet Android real y publicarlo en GitHub Pages.
 - Al cambiar `index.html`, subir `VERSION` en `sw.js` (y `VERSION_APP` en `index.html`).
 - Futuro: "cierre de cuentas" (el campo `consolidado` de los fichajes ya está preparado) y prefijo de

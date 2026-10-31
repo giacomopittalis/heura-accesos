@@ -132,6 +132,7 @@ tr.anulado td:last-child, tr.anulado td:nth-last-child(2) { text-decoration: non
 @keyframes resaltar { from { background: #c8e6c9; } to { background: transparent; } }
 .operador { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .operador .nombre { font-size: 1.3rem; font-weight: 700; }
+.naranja { color: var(--aviso); font-weight: 600; }
 ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 @media (max-width: 560px) {
   html, body { font-size: 17px; }
@@ -148,7 +149,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.1.0';
+const VERSION_APP = '1.2.0';
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
@@ -191,7 +192,7 @@ const TEXTOS = {
     servicio_MERIENDA: 'MERIENDA', servicio_DUCHA: 'DUCHA',
     inicio_voluntario: 'Voluntario/a que registra *',
     inicio_voluntario_ph: 'Busca tu nombre en la lista',
-    inicio_voluntario_nota: 'Se elige de la lista de ClinicCloud y se recuerda en este dispositivo.',
+    inicio_voluntario_nota: 'Salen las personas con TIPO «Otros» en ClinicCloud. Se recuerda en este dispositivo.',
     inicio_voluntario_cambiar: 'Cambiar',
     inicio_voluntario_falta: 'Antes de elegir el servicio, indica quién registra.',
     etiqueta_voluntario: 'Voluntario/a',
@@ -253,14 +254,19 @@ const TEXTOS = {
     imp_analizando: 'Leyendo el fichero…',
     imp_resumen_previo: 'Resumen del fichero «{f}»',
     imp_cargados: 'Personas importadas: {n}',
-    imp_voluntarios: 'De ellas, marcadas como voluntarias (MOTIVO con «volunt»): {n}',
+    imp_usuarios: 'Usuarios: {n}',
+    imp_voluntarios: 'Voluntarios (TIPO «Otros»): {n}',
+    imp_voluntarios_motivo: 'Voluntarios (MOTIVO con «volunt»): {n}',
+    imp_tipo_desconocido: 'Con TIPO vacío o desconocido (se tratan como usuarios): {n}',
+    imp_recolocadas: 'Filas con las columnas desplazadas por un «;» dentro de un texto, recolocadas: {n}',
+    imp_minimizacion: 'Solo se guardan el ID, estado, nombre, apellidos, sexo, fecha de nacimiento, documento y tipo. El resto de columnas (teléfonos, email, domicilio, notas…) se ignoran.',
     imp_errores: 'Filas con errores (no se importan): {n}',
     imp_codificacion: 'Codificación detectada: {c}',
     imp_sustituira: 'Se sustituirá la lista actual ({n} personas). Los fichajes no se tocan.',
     imp_confirmar: 'Importar ahora',
     imp_hecho: 'Importación hecha',
     imp_archivadas: 'Personas que ya no están en el fichero (se guarda solo su nombre porque tienen fichajes): {n}',
-    imp_error_columnas: 'Al fichero le faltan columnas obligatorias: {c}',
+    imp_error_columnas: 'Al fichero le faltan columnas obligatorias: {c}. ¿Es el export de contactos de ClinicCloud separado por punto y coma?',
     imp_error_vacio: 'El fichero está vacío o no tiene filas de datos.',
     imp_linea: 'Línea {l}: {m}',
     imp_err_id: 'falta IDCONTACTO', imp_err_id_dup: 'IDCONTACTO repetido ({v})',
@@ -782,10 +788,13 @@ const Datos = {
     Datos.reconstruir();
   },
   reconstruir() {
-    // Las personas marcadas como voluntarias no salen al registrar entradas, solo al elegir quién registra.
-    Estado.indiceVoluntarios = Estado.personas.filter(p => !p.archivada).map(p => Busqueda.preparar(p, 'persona'));
+    // Al registrar entradas solo salen usuarios; al elegir quién registra, solo voluntarios.
+    // (Si la lista no trae ningún voluntario, para elegir quién registra vale cualquiera.)
+    const activas = Estado.personas.filter(p => !p.archivada).map(p => Busqueda.preparar(p, 'persona'));
+    const vols = activas.filter(e => e.item.voluntario);
+    Estado.indiceVoluntarios = vols.length ? vols : activas;
     Estado.indice = [
-      ...Estado.indiceVoluntarios.filter(e => !e.item.voluntario),
+      ...activas.filter(e => !e.item.voluntario),
       ...Estado.temporales.filter(t => t.estado === 'pendiente').map(t => Busqueda.preparar(t, 'temporal')),
     ];
     Estado.nombres = new Map();
@@ -952,39 +961,69 @@ const Temporales = {
 };
 
 const Importador = {
-  COLUMNAS: { idcontacto: 'IDCONTACTO', estado: 'ESTADO', nombre: 'NOMBRE', apellidos: 'APELLIDOS', sexo: 'SEXO', 'f nacimiento': 'F. NACIMIENTO', dni: 'DNI', motivo: 'MOTIVO' },
+  // Columnas que se leen (nombres normalizados). Vale el export completo de ClinicCloud
+  // y el formato reducido antiguo. Todas las demás columnas se ignoran (minimización).
+  COLUMNAS: {
+    id: { nombres: ['id contacto', 'idcontacto'], etiqueta: 'ID CONTACTO', obligatoria: true },
+    estado: { nombres: ['estado'], etiqueta: 'ESTADO', obligatoria: true },
+    nombre: { nombres: ['nombre'], etiqueta: 'NOMBRE', obligatoria: true },
+    apellidos: { nombres: ['apellidos'], etiqueta: 'APELLIDOS', obligatoria: true },
+    fecha: { nombres: ['fecha nac', 'f nacimiento', 'fecha nacimiento'], etiqueta: 'FECHA NAC.', obligatoria: true },
+    dni: { nombres: ['dni'], etiqueta: 'DNI', obligatoria: true },
+    sexo: { nombres: ['sexo'], etiqueta: 'SEXO', obligatoria: false },
+    tipo: { nombres: ['tipo'], etiqueta: 'TIPO', obligatoria: false },
+    motivo: { nombres: ['motivo'], etiqueta: 'MOTIVO', obligatoria: false },
+  },
+  // TIPO de ClinicCloud → ¿es voluntario/a?
+  TIPOS: new Map([['paciente', false], ['otros', true]]),
   async analizar(file) {
     const { texto, codificacion } = Util.decodificar(await file.arrayBuffer());
     const filas = Util.parsearCSV(texto);
     if (filas.length < 2) return { error: T('imp_error_vacio') };
     const cab = filas[0].campos.map(c => Util.normalizar(c));
     const idx = {};
-    for (const k of Object.keys(Importador.COLUMNAS)) idx[k] = cab.indexOf(k);
-    const faltan = Object.keys(idx).filter(k => idx[k] < 0).map(k => Importador.COLUMNAS[k]);
+    for (const [k, c] of Object.entries(Importador.COLUMNAS)) idx[k] = cab.findIndex(n => c.nombres.includes(n));
+    const faltan = Object.entries(Importador.COLUMNAS).filter(([k, c]) => c.obligatoria && idx[k] < 0).map(([, c]) => c.etiqueta);
+    if (idx.tipo < 0 && idx.motivo < 0) faltan.push('TIPO');
     if (faltan.length) return { error: T('imp_error_columnas', { c: faltan.join(', ') }) };
-    const maxIdx = Math.max(...Object.values(idx));
+    const maxIdx = Math.max(...Object.keys(idx).filter(k => Importador.COLUMNAS[k].obligatoria).map(k => idx[k]));
+    // Número de campos más habitual por fila. Si una fila tiene más, es que algún texto libre
+    // (notas, domicilio…) llevaba un ";" sin comillas y las columnas siguientes se han desplazado.
+    const cuenta = new Map();
+    for (const f of filas.slice(1)) cuenta.set(f.campos.length, (cuenta.get(f.campos.length) || 0) + 1);
+    const base = [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0][0];
     const personas = [], errores = [], vistos = new Set();
-    let voluntarios = 0;
+    let usuarios = 0, voluntarios = 0, tipoDesconocido = 0, recolocadas = 0;
     for (const { campos, linea } of filas.slice(1)) {
       const v = k => (campos[idx[k]] ?? '').trim();
       if (campos.length <= maxIdx) { errores.push({ linea, motivo: T('imp_err_columnas') }); continue; }
-      const id = v('idcontacto');
+      const id = v('id');
       if (!id) { errores.push({ linea, motivo: T('imp_err_id') }); continue; }
       if (vistos.has(id)) { errores.push({ linea, motivo: T('imp_err_id_dup', { v: id }) }); continue; }
       if (!v('nombre')) { errores.push({ linea, motivo: T('imp_err_nombre') }); continue; }
       const est = Util.normalizar(v('estado'));
       if (est !== 'alta' && est !== 'baja') { errores.push({ linea, motivo: T('imp_err_estado', { v: v('estado') }) }); continue; }
-      const fechaNac = Util.fechaDMYaISO(v('f nacimiento'));
-      if (fechaNac === undefined) { errores.push({ linea, motivo: T('imp_err_fecha', { v: v('f nacimiento') }) }); continue; }
+      const fechaNac = Util.fechaDMYaISO(v('fecha'));
+      if (fechaNac === undefined) { errores.push({ linea, motivo: T('imp_err_fecha', { v: v('fecha') }) }); continue; }
+      let voluntario = false;
+      if (idx.tipo >= 0) {
+        const extra = campos.length - base;
+        const saltos = extra > 0 ? [extra, ...Array.from({ length: extra }, (_, j) => j)] : [0];
+        const j = saltos.find(d => Importador.TIPOS.has(Util.normalizar(campos[idx.tipo + d] ?? '')));
+        if (j === undefined) tipoDesconocido++;
+        else {
+          voluntario = Importador.TIPOS.get(Util.normalizar(campos[idx.tipo + j]));
+          if (j > 0) recolocadas++;
+        }
+      } else voluntario = Util.normalizar(v('motivo')).includes('volunt');
+      if (voluntario) voluntarios++; else usuarios++;
       vistos.add(id);
-      const voluntario = Util.normalizar(v('motivo')).includes('volunt');
-      if (voluntario) voluntarios++;
       personas.push({
         id, estado: est === 'alta' ? 'Alta' : 'Baja', nombre: v('nombre'), apellidos: v('apellidos'),
-        sexo: v('sexo'), fechaNac, documento: v('dni'), archivada: false, voluntario,
+        sexo: idx.sexo >= 0 ? v('sexo') : '', fechaNac, documento: v('dni'), archivada: false, voluntario,
       });
     }
-    return { personas, voluntarios, errores, codificacion };
+    return { personas, usuarios, voluntarios, errores, codificacion, porTipo: idx.tipo >= 0, tipoDesconocido, recolocadas };
   },
   // Sustituye la lista maestra sin tocar fichajes. Devuelve propuestas de conciliación.
   async aplicar(nuevas) {
@@ -1560,6 +1599,7 @@ const Secciones = {
       res.innerHTML = `<div class="caja"><h2>${esc(T('imp_resumen_previo', { f: file.name }))}</h2>
           ${Secciones.htmlResumenImport(r)}
           <p class="suave">${esc(T('imp_codificacion', { c: r.codificacion }))}</p>
+          <p class="suave pequeno">${esc(T('imp_minimizacion'))}</p>
           <div class="caja aviso">${esc(T('imp_sustituira', { n: Estado.personas.filter(p => !p.archivada).length }))}</div>
           <button class="btn grande primario" id="imp-ok" ${r.personas.length ? '' : 'disabled'}>${esc(T('imp_confirmar'))}</button></div>`;
       $('#imp-ok', res).addEventListener('click', () => UI.conError(async () => {
@@ -1576,7 +1616,10 @@ const Secciones = {
   htmlResumenImport(r) {
     const max = 20;
     return `<p><strong>${esc(T('imp_cargados', { n: r.personas.length }))}</strong></p>
-      <p>${esc(T('imp_voluntarios', { n: r.voluntarios }))}</p>
+      <p>${esc(T('imp_usuarios', { n: r.usuarios }))}</p>
+      <p>${esc(T(r.porTipo ? 'imp_voluntarios' : 'imp_voluntarios_motivo', { n: r.voluntarios }))}</p>
+      ${r.tipoDesconocido ? `<p class="naranja">${esc(T('imp_tipo_desconocido', { n: r.tipoDesconocido }))}</p>` : ''}
+      ${r.recolocadas ? `<p class="naranja">${esc(T('imp_recolocadas', { n: r.recolocadas }))}</p>` : ''}
       <p>${esc(T('imp_errores', { n: r.errores.length }))}</p>
       ${r.errores.length ? `<ul class="errores">${r.errores.slice(0, max).map(e => `<li>${esc(T('imp_linea', { l: e.linea, m: e.motivo }))}</li>`).join('')}</ul>
         ${r.errores.length > max ? `<p>${esc(T('imp_mas_errores', { n: r.errores.length - max }))}</p>` : ''}` : ''}`;

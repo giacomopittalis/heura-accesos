@@ -70,15 +70,17 @@ No uses el modo incógnito: al cerrarlo se borra todo.
 
 ## 3. Importar la lista de ClinicCloud
 
-1. En ClinicCloud, exporta los contactos a CSV. Deben estar estas columnas: `IDCONTACTO; ESTADO; NOMBRE; APELLIDOS; SEXO; F. NACIMIENTO; DNI; MOTIVO`. Si hay otras columnas, la app las ignora.
+1. En ClinicCloud, exporta los contactos a CSV, separado por punto y coma. La app lee estas columnas: `ID CONTACTO`, `ESTADO`, `NOMBRE`, `APELLIDOS`, `SEXO`, `FECHA NAC.`, `DNI` y `TIPO`. **Todas las demás** (teléfonos, email, domicilio, notas…) **se ignoran y no se guardan**.
 2. En la app: **Coordinación** → PIN de coordinación → **Importar CSV** → **Elegir fichero CSV**.
 3. Revisa el resumen (personas cargadas, voluntarios excluidos, filas con errores) y pulsa **Importar ahora**.
 4. Si hay registros temporales que parecen la misma persona que alguien nuevo del fichero, la app los propone. Marca los correctos y pulsa **Fusionar las marcadas**: sus registros pasan al IDCONTACTO definitivo.
 5. **Borra el CSV del ordenador o la tablet** cuando termines. Contiene datos personales sin cifrar.
 
 Qué conviene saber:
-- De momento, la lista de ClinicCloud no distingue voluntarios de usuarios, así que **se usa la misma lista para elegir al voluntario que registra**.
-- Quien tenga "volunt" en MOTIVO (Voluntari, Voluntària…) se importa marcado como voluntario o voluntaria. Sale primero al elegir quién registra y no sale al registrar entradas.
+- **La columna TIPO decide** quién es quién: `Paciente` es usuario y `Otros` es voluntario. Al registrar entradas solo salen usuarios; al elegir quién registra, solo voluntarios. Si TIPO viene vacío o con otro valor, la persona se trata como usuario y el resumen lo indica.
+- Si una nota u otro texto libre trae un ";" sin comillas, las columnas de esa fila se desplazan. La app lo detecta, recoloca la fila y lo dice en el resumen.
+- Funciona bien con los ~2.600 contactos de la asociación. Probado con 2.700 contactos y un año de registros.
+- Todavía acepta el formato reducido antiguo (con `IDCONTACTO`, `F. NACIMIENTO` y `MOTIVO`). En ese caso, quien tenga "volunt" en MOTIVO cuenta como voluntario.
 - Importar sustituye la lista, pero **nunca borra los registros de entrada**.
 - Se aceptan los ficheros en UTF-8 y en Windows-1252.
 
@@ -127,7 +129,8 @@ Tras 10 intentos fallidos, la app obliga a esperar cada vez más entre intento e
 | No aparece la opción de instalar | Comprueba que la dirección empieza por `https://` y que usas Chrome, no otro navegador. |
 | "Esta app necesita abrirse por HTTPS" | Estás abriendo el fichero directamente. Usa la dirección de GitHub Pages. |
 | Las tablets no ven la versión nueva | ¿Cambiaste `VERSION` en `sw.js`? Abre la app con internet y pulsa **Actualizar** cuando lo proponga. |
-| El CSV da "faltan columnas" | Revisa que el export de ClinicCloud tenga las 8 columnas, separadas por punto y coma. |
+| El CSV da "faltan columnas" | Revisa que sea el export de contactos de ClinicCloud, separado por punto y coma, y que traiga las columnas del apartado 3. |
+| Un voluntario no sale al elegir quién registra | En ClinicCloud su TIPO debe ser `Otros`. Corrígelo, exporta e importa otra vez. |
 | Muchas "filas con errores" | El resumen dice la línea y el motivo, normalmente una fecha mal escrita o un ESTADO distinto de Alta o Baja. Corrígelo en ClinicCloud y vuelve a exportar. |
 | Alguien no aparece en la búsqueda | Prueba solo con el apellido o con los últimos números del documento. Si de verdad no está, usa **No está en la lista**. |
 | La app ha perdido los datos | Restaura la última copia (apartado 5). |

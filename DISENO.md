@@ -136,3 +136,17 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
   - El CSV de fichajes exporta `ID_VOLUNTARIO` en lugar del nombre (información mínima).
   - Pendiente para el futuro: distinguir voluntarios de usuarios en origen.
 - **Paquete para cualquier ordenador:** `empaquetar.sh` crea un zip con la app e `INSTRUCCIONES.html`. En un PC funciona abriendo `index.html` directamente con Chrome (`file://`, sin service worker). En tablet hace falta la dirección de GitHub Pages.
+
+## Cambios posteriores (31/10/2026, v1.2.0)
+
+- **Nuevo formato de entrada:** export completo de contactos de ClinicCloud (42 columnas, Windows-1252, cada fila con 2 campos más que la cabecera).
+  - Se leen solo `ID CONTACTO`, `ESTADO`, `NOMBRE`, `APELLIDOS`, `SEXO`, `FECHA NAC.`, `DNI` y `TIPO`. El resto (teléfonos, email, domicilio, notas…) se ignora.
+  - **`TIPO` decide usuario o voluntario:** `Paciente` es usuario y `Otros` es voluntario. Un valor vacío o desconocido cuenta como usuario y se avisa en el resumen.
+  - Si no hay `TIPO` (formato antiguo), se usa la regla de `MOTIVO` con "volunt".
+  - Las filas con más campos de lo habitual (un ";" sin comillas en un texto libre anterior a TIPO) se recolocan, buscando TIPO en las posiciones desplazadas.
+- **Búsquedas separadas:** al registrar entradas solo salen usuarios; al elegir quién registra, solo voluntarios. Si no hay ningún voluntario en la lista, se puede elegir a cualquiera.
+- **Volumen real: ~2.642 contactos.** Medido con 2.700 contactos y la CPU ralentizada x4:
+  - búsqueda por debajo de 50 ms por tecla;
+  - importación de unos 1,1 s;
+  - desbloqueo con 40.000 fichajes (un año) de unos 3,6 s.
+  No hace falta agrupar por mes de momento.

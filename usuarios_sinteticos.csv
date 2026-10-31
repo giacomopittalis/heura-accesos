@@ -1,101 +1,102 @@
-IDCONTACTO;ESTADO;NOMBRE;APELLIDOS;SEXO;"F. NACIMIENTO";DNI;MOTIVO
-11507;Alta;Mercè;Camps Ollé;F;09/08/1978;59276317G;Sense llar
-11763;Alta;Pilar;Jiménez Ortega;F;13/05/1999;64198682R;Derivació serveis socials
-14097;Alta;Iñaki;Etxeberria Goñi;M;09/07/1958;61753576W;Sense ingressos
-14119;Alta;Ali;Raza;M;15/11/1969;Z5938050F;Situació de carrer
-14866;Alta;Mohamed;El Amrani;M;25/12/1976;Y5059091W;Situació de carrer
-15376;Alta;Wilmer Andrés;Castaño Ríos;M;20/09/1968;;Dutxa i berenar
-15988;Alta;Arnau;Ventura Grau;M;25/11/1968;51034409P;Situació de carrer
-16387;Alta;Pau;Riera Costa;M;20/07/1975;40735062S;Voluntari
-17081;Alta;Mohammed;Benali;M;21/03/1958;Y4710703H;Sense llar
-17375;Alta;Cheikh;Mbaye;M;28/10/1966;X3461528M;Sense ingressos
-17415;Alta;Imran;Hussain;M;23/03/1991;;Derivació serveis socials
-18104;Alta;Constantin;Lungu;M;11/04/1992;X2146696Z;Infrahabitatge
-18241;Alta;Awa;Ndoye;F;13/11/1977;X9256283W;Derivado por Cáritas
-18337;Alta;Francisco Javier;Martín de la Fuente;M;27/10/1990;33595872W;Derivado por Cáritas
-18480;Alta;Elena;Dumitrescu;F;21/07/1987;Z1404741K;Sense llar
-18519;Baja;Abdelkader;Ould Ahmed;M;21/11/1987;Y8377673Y;Derivació serveis socials
-19565;Alta;Mihai;Ionescu;M;10/12/1957;Z5013988Q;Derivació serveis socials
-20932;Alta;José Luis;Pérez Quispe;M;04/06/1962;Z7166877J;
-21569;Alta;Fatima Zahra;Bouzid;F;16/09/1973;Z7961574Z;Infrahabitatge
-21855;Baja;Mohammad;Arshad;M;21/12/1999;Y6350999T;Derivado por Cáritas
-22795;Alta;Antonio;Fernández Ruiz;M;09/11/1979;41146104R;Derivado por Cáritas
-22803;Alta;Anna;Pons Rovira;F;19/08/1989;48707813T;VOLUNTARIA
-22846;Alta;Ibrahima;Diop;M;25/02/2004;A03741464;Derivado por Cáritas
-23143;Alta;Kevin Johan;Morales Ñañez;M;;;Sense ingressos
-23611;Alta;Hamza;Ait Benhaddou;M;22/04/1960;Z5006012K;Situació de carrer
-23721;Alta;Zineb;Chaoui;F;13/09/1987;X7224550C;Dutxa i berenar
-23915;Alta;Daniela;Quispe Condori;F;06/12/1962;Z7110839A;Sense llar
-23918;Alta;Muhammad Imran;Khan;M;20/04/1967;GK8864897;Derivado por Cáritas
-23991;Alta;Mustapha;El Haddad;M;18/11/2002;X1857160W;Infrahabitatge
-24096;Alta;Sofiane;Benyahia;M;12/04/1998;Y4323678Z;Sense ingressos
-24272;Alta;Carmen;Rodríguez-Peña Gil;F;10/09/1992;60180660X;Sense llar
-24403;Alta;Yusuf;Ait Ouahmane;M;04/01/1979;;Derivació serveis socials
-24493;Baja;Brahim;Ouled Haddou;M;19/09/1964;AB6523149;Dutxa i berenar
-25552;Alta;Joan;Ribas Font;M;24/05/1999;;
-25886;Alta;Babacar;Gueye;M;23/12/1978;;Derivado por Cáritas
-25896;Alta;Amina;Boukhalfa;F;01/12/1994;Z2663781H;Situació de carrer
-27726;Alta;Rafael;Domínguez de los Santos;M;01/12/1983;10876671V;Situación de calle
-27800;Alta;Mourad;Zerrouki;M;22/12/1970;PA476727;Dutxa i berenar
-28178;Baja;Nadia;Belkacem;F;28/07/1996;Z1911805G;Derivació serveis socials
-28287;Alta;Mohamed Ali;Ben Salah;M;03/04/1988;GK4834574;Infrahabitatge
-28790;Alta;Aminata;Faye;F;09/02/2001;Y9465630V;Situación de calle
-28827;Alta;Samira;Ben Abdallah;F;15/11/1965;X9618103D;Derivació serveis socials
-29119;Alta;Jordi;Puig i Ferrer;M;05/07/2000;30226481L;Situació de carrer
-29428;Alta;Bilal;Ahmed;M;08/07/1952;Y5889282P;Sense llar
-30145;Alta;Lakhdar;Bensaïd;M;10/04/1993;;Sense ingressos
-31207;Alta;Karim;Hadj-Ali;M;02/05/1954;;Sense llar
-31275;Baja;Youssef;El Idrissi;M;28/11/1975;X7341844Z;Dutxa i berenar
-31410;Alta;Juan Carlos;Mamani Choque;M;17/01/1998;PA159596;Sense llar
-31928;Alta;Fatou;Sarr;F;09/08/1965;Y7821292H;Situació de carrer
-31973;Alta;Sergi;Mas Valls;M;05/04/1987;73468379P;Voluntari - coordinació
-32241;Alta;Moussa;Ndiaye;M;25/09/1988;A09275462;Situación de calle
-32511;Alta;Hicham;Lamrani;M;;;Sense llar
-32558;Alta;Zeeshan;Haider;M;22/06/1994;LM5953477;Derivado por Cáritas
-32665;Alta;Montserrat;Vilaró Casals;F;15/08/1989;29983355A;Situación de calle
-32943;Alta;Youssouf;Coulibaly;M;24/07/1955;X6776831L;Sense llar
-33158;Alta;Yolanda;Benítez Acuña;F;10/02/1988;X3513101N;Derivado por Cáritas
-33328;Alta;Mamadou;Diallo;M;02/01/1970;Z1905994N;Sense ingressos
-34003;Alta;Núria;Bosch Pujol;F;02/09/1990;33506776P;Sense llar
-34431;Alta;Shahid;Iqbal;M;17/01/1961;Y4687458A;Infrahabitatge
-34987;Alta;Adrià;Castells i Bertran;M;08/02/1970;27582360R;Derivació serveis socials
-35297;Alta;Darwin Alexis;Cedeño Zambrano;M;01/01/1970;Y6780434W;Derivació serveis socials
-35879;Alta;Luz Marina;Restrepo Arango;F;22/07/1988;X3163297S;Sense llar
-37253;Alta;Muhammad;Asif;M;17/05/1987;Y8061518D;Derivació serveis socials
-37286;Alta;Florin;Munteanu;M;07/09/1988;39564633;Situación de calle
-37376;Alta;Lucía;Moreno Gil;F;21/05/1998;37963780A;Voluntària dimarts i dijous
-37537;Alta;Said;Ben Moussa;M;10/07/2002;;Situació de carrer
-37648;Alta;Mouhamed;Ba;M;28/04/1973;X3083095Z;Dutxa i berenar
-37774;Alta;Mohamed Lamine;Ould Cheikh;M;27/03/1982;Y6487162A;Infrahabitatge
-38507;Alta;Dolores;Cortés Heredia;F;21/04/1953;18277169N;Dutxa i berenar
-38529;Baja;Juan;Pérez Martínez;M;06/02/1979;60574702Q;
-38660;Alta;Ousmane;Fall;M;23/10/1965;Z5227319E;
-39054;Alta;Ioana;Răducanu;F;16/07/1987;Y5850853N;Dutxa i berenar
-39497;Alta;Abdoulaye;Sow;M;20/05/1957;;Sense ingressos
-39541;Alta;María;García López;F;08/10/1995;47779876K;
-39852;Alta;Elisabet;Torres Mir;F;08/11/1977;25224329E;voluntària cap de setmana
-40219;Alta;Ion;Popescu;M;20/06/2000;X5375112N;Sense llar
-40260;Alta;Oriol;Serra d'Abadal;M;11/08/1961;38736301T;Sense ingressos
-41346;Alta;Rachid;Ouazzani;M;06/01/1979;AB5223894;Situació de carrer
-41644;Alta;Vasile;Țurcanu;M;09/08/1968;;Dutxa i berenar
-41689;Baja;Xavier;Roca Vidal;M;26/12/1965;20321056G;Derivació serveis socials
-41793;Alta;Ion;Popescu;M;17/12/1992;59527226;Derivado por Cáritas
-42168;Alta;Héctor Iván;Del Valle Ortiz;M;23/10/1968;Y2940742E;Infrahabitatge
-42445;Alta;Laura;Soler Puig;F;02/09/1997;11170826W;Voluntària berenars
-42519;Alta;Khadija;El Fassi;F;12/11/1977;Y7501463G;Derivado por Cáritas
-42918;Alta;Rosa Elvira;Huamán de la Cruz;F;11/09/1966;X9342590J;Derivació serveis socials
-43258;Alta;Mohamed;El Amrani;M;17/01/1965;;Dutxa i berenar
-43333;Baja;Manuel;Sánchez del Río;M;07/03/1958;;Sense llar
-44009;Alta;Pere;Martí Soler;M;04/10/1989;16681835G;Sense llar
-44579;Alta;José Antonio;Muñoz Expósito;M;26/06/1999;51195182B;Situació de carrer
-44785;Alta;Abdelilah;El Ouardi;M;03/03/1984;Z4361405N;Dutxa i berenar
-44868;Alta;Gheorghe;Stănescu;M;10/11/1967;Z5325692R;Sense ingressos
-45297;Alta;Marc;Ferrer Bosch;M;15/05/1976;62681205H;Voluntari dutxes
-45701;Alta;Eulàlia;Prat de la Riba;F;11/04/1955;15799554A;Infrahabitatge
-45743;Alta;Ángel;Romero Peñalver;M;03/06/1994;;Derivado por Cáritas
-45917;Baja;Josep Maria;Fàbregas Comas;M;22/01/1992;75983357M;Sense ingressos
-46564;Alta;Miguel Ángel;Iglesias Cabello;M;01/04/1988;10860531T;Derivació serveis socials
-46730;Baja;Andrei;Constantinescu;M;18/04/1995;X1696926D;Dutxa i berenar
-46854;Alta;María Fernanda;Gómez Rodríguez;F;16/12/1996;X5907346A;Sense llar
-47355;Alta;Driss;El Khayati;M;11/02/1966;26031614F;Voluntari (antic usuari)
-47382;Alta;María;García López;F;03/08/1989;73059586V;Sense llar
+ID CONTACTO;NUM;ESTADO;NOMBRE;APELLIDOS;SEXO;FECHA NAC.;TELF. MÓVIL;TELF. FIJO;TELF. ADICIONAL;EMAIL;DOMICILIO;CP;POBLACIÓN;PROVINCIA;PAÍS;PAIS ORIGEN;DNI;NOMBRE TUTOR;DNI TUTOR;TELF. TUTOR;PROFESION;MOTIVO;AFICIONES;CAPTACIÓN 1;CAPTACIÓN 2;ALTA;LOPD;PUBLICIDAD;AUTORIZACION WHATSAPP;NUM. SOCIO;NUM. CUENTA;NOTAS;MUTUA;TIPO;RESPONSABLE;USUARIO ASIGNADO;OTRO ESTADO;PATOLOGÍA;NOS CONTACTA POR;REFERIDO PACIENTE;REFERIDO EMPLEADO;
+30041834;1;Alta;Mercè;Camps Ollé;F;09/08/1978;;;;persona1@ejemplo.invalid;Carrer Inventat, 1;8001;Barcelona;Barcelona;;España;59276317G;;;;;Sense llar;;;;2019-04-21 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;29;
+30050022;2;Alta;Pilar;Jiménez Ortega;F;13/05/1999;;;;persona2@ejemplo.invalid;Carrer Inventat, 2;8001;Barcelona;Barcelona;;España;64198682R;;;;;Derivació serveis socials;;;;2023-09-07 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;56;
+30124725;3;Alta;Iñaki;Etxeberria Goñi;M;09/07/1958;;;;persona3@ejemplo.invalid;Carrer Inventat, 3;8001;Barcelona;Barcelona;;España;61753576W;;;;;Sense ingressos;;;;2021-09-16 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;33;
+30149315;4;Alta;Ali;Raza;M;15/11/1969;;;;persona4@ejemplo.invalid;Carrer Inventat, 4;8001;Barcelona;Barcelona;;Pakistán;Z5938050F;;;;;Situació de carrer;;;;2021-06-18 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;66;
+30165640;5;Alta;Mohamed;El Amrani;M;25/12/1976;;;;persona5@ejemplo.invalid;Carrer Inventat, 5;8001;Barcelona;Barcelona;;Marruecos;Y5059091W;;;;;Situació de carrer;;;;2022-06-28 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;41;
+30185243;6;Alta;Wilmer Andrés;Castaño Ríos;M;20/09/1968;;;;persona6@ejemplo.invalid;Carrer Inventat, 6;8001;Barcelona;Barcelona;;Colombia;;;;;;Dutxa i berenar;;;;2021-10-19 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;44;
+30197989;7;Alta;Arnau;Ventura Grau;M;25/11/1968;;;;persona7@ejemplo.invalid;Carrer Inventat, 7;8001;Barcelona;Barcelona;;España;51034409P;;;;;Situació de carrer;;;;2018-10-20 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;26;
+30229618;8;Alta;Pau;Riera Costa;M;20/07/1975;;;;persona8@ejemplo.invalid;Carrer Inventat, 8;8001;Barcelona;Barcelona;;España;40735062S;;;;;Voluntari;;;;2021-09-24 00:00:00;Si;Si;Si;;;;;Otros;;;;;;;;;42;
+30230902;9;Alta;Mohammed;Benali;M;21/03/1958;;;;persona9@ejemplo.invalid;Carrer Inventat, 9;8001;Barcelona;Barcelona;;Marruecos;Y4710703H;;;;;Sense llar;;;;2025-08-23 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;58;
+30252945;10;Alta;Cheikh;Mbaye;M;28/10/1966;;;;persona10@ejemplo.invalid;Carrer Inventat, 10;8001;Barcelona;Barcelona;;Senegal;X3461528M;;;;;Sense ingressos;;;;2022-08-17 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;51;
+30257316;11;Alta;Imran;Hussain;M;23/03/1991;;;;persona11@ejemplo.invalid;Carrer Inventat, 11;8001;Barcelona;Barcelona;;Pakistán;;;;;;Derivació serveis socials;;;;2023-06-01 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;48;
+30260411;12;Alta;Constantin;Lungu;M;11/04/1992;;;;persona12@ejemplo.invalid;Carrer Inventat, 12;8001;Barcelona;Barcelona;;Rumanía;X2146696Z;;;;;Infrahabitatge;;;;2024-03-12 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;39;
+30266236;13;Alta;Awa;Ndoye;F;13/11/1977;;;;persona13@ejemplo.invalid;Carrer Inventat, 13;8001;Barcelona;Barcelona;;Senegal;X9256283W;;;;;Derivado por Cáritas;;;;2019-09-05 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;35;
+30299689;14;Alta;Francisco Javier;Martín de la Fuente;M;27/10/1990;;;;persona14@ejemplo.invalid;Carrer Inventat, 14;8001;Barcelona;Barcelona;;España;33595872W;;;;;Derivado por Cáritas;;;;2020-10-13 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;22;
+30343440;15;Alta;Elena;Dumitrescu;F;21/07/1987;;;;persona15@ejemplo.invalid;Carrer Inventat, 15;8001;Barcelona;Barcelona;;Rumanía;Z1404741K;;;;;Sense llar;;;;2021-01-20 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;46;
+30363834;16;Baja;Abdelkader;Ould Ahmed;M;21/11/1987;;;;persona16@ejemplo.invalid;Carrer Inventat, 16;8001;Barcelona;Barcelona;;Argelia;Y8377673Y;;;;;Derivació serveis socials;;;;2022-09-28 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;46;
+30403297;17;Alta;Mihai;Ionescu;M;10/12/1957;;;;persona17@ejemplo.invalid;Carrer Inventat, 17;8001;Barcelona;Barcelona;;Rumanía;Z5013988Q;;;;;Derivació serveis socials;;;;2018-12-07 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;50;
+30414178;18;Alta;José Luis;Pérez Quispe;M;04/06/1962;;;;persona18@ejemplo.invalid;Carrer Inventat, 18;8001;Barcelona;Barcelona;;Perú;Z7166877J;;;;;;;;;2022-03-14 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;38;
+30438893;19;Alta;Fatima Zahra;Bouzid;F;16/09/1973;;;;persona19@ejemplo.invalid;Carrer Inventat, 19;8001;Barcelona;Barcelona;;Marruecos;Z7961574Z;;;;;Infrahabitatge;;;;2020-11-14 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;35;
+30441328;20;Baja;Mohammad;Arshad;M;21/12/1999;;;;persona20@ejemplo.invalid;Carrer Inventat, 20;8001;Barcelona;Barcelona;;Pakistán;Y6350999T;;;;;Derivado por Cáritas;;;;2022-09-27 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;30;
+30444700;21;Alta;Antonio;Fernández Ruiz;M;09/11/1979;;;;persona21@ejemplo.invalid;Carrer Inventat, 21;8001;Barcelona;Barcelona;;España;41146104R;;;;;Derivado por Cáritas;;;;2025-02-15 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;58;
+30450320;22;Alta;Anna;Pons Rovira;F;19/08/1989;;;;persona22@ejemplo.invalid;Carrer Inventat, 22;8001;Barcelona;Barcelona;;España;48707813T;;;;;VOLUNTARIA;;;;2020-11-23 00:00:00;Si;Si;No;;;;;Otros;;;;;;;;;29;
+30491279;23;Alta;Ibrahima;Diop;M;25/02/2004;;;;persona23@ejemplo.invalid;Carrer Inventat, 23;8001;Barcelona;Barcelona;;Senegal;A03741464;;;;;Derivado por Cáritas;;;;2023-04-12 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;30;
+30560835;24;Alta;Kevin Johan;Morales Ñañez;M;;;;;persona24@ejemplo.invalid;Carrer Inventat, 24;8001;Barcelona;Barcelona;;Honduras;;;;;;Sense ingressos;;;;2021-11-21 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;40;
+30563211;25;Alta;Hamza;Ait Benhaddou;M;22/04/1960;;;;persona25@ejemplo.invalid;Carrer Inventat, 25;8001;Barcelona;Barcelona;;Marruecos;Z5006012K;;;;;Situació de carrer;;;;2020-02-08 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;35;
+30575311;26;Alta;Zineb;Chaoui;F;13/09/1987;;;;persona26@ejemplo.invalid;Carrer Inventat, 26;8001;Barcelona;Barcelona;;Marruecos;X7224550C;;;;;Dutxa i berenar;;;;2022-04-15 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;36;
+30578784;27;Alta;Daniela;Quispe Condori;F;06/12/1962;;;;persona27@ejemplo.invalid;Carrer Inventat, 27;8001;Barcelona;Barcelona;;Bolivia;Z7110839A;;;;;Sense llar;;;;2020-01-10 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;69;
+30594893;28;Alta;Muhammad Imran;Khan;M;20/04/1967;;;;persona28@ejemplo.invalid;Carrer Inventat, 28;8001;Barcelona;Barcelona;;Pakistán;GK8864897;;;;;Derivado por Cáritas;;;;2020-10-09 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;70;
+30605433;29;Alta;Mustapha;El Haddad;M;18/11/2002;;;;persona29@ejemplo.invalid;Carrer Inventat, 29;8001;Barcelona;Barcelona;;Marruecos;X1857160W;;;;;Infrahabitatge;;;;2024-02-28 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;44;
+30638255;30;Alta;Sofiane;Benyahia;M;12/04/1998;;;;persona30@ejemplo.invalid;Carrer Inventat, 30;8001;Barcelona;Barcelona;;Argelia;Y4323678Z;;;;;Sense ingressos;;;;2022-09-04 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;54;
+30672240;31;Alta;Carmen;Rodríguez-Peña Gil;F;10/09/1992;;;;persona31@ejemplo.invalid;Carrer Inventat, 31;8001;Barcelona;Barcelona;;España;60180660X;;;;;Sense llar;;;;2023-10-19 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;41;
+30678720;32;Alta;Yusuf;Ait Ouahmane;M;04/01/1979;;;;persona32@ejemplo.invalid;Carrer Inventat, 32;8001;Barcelona;Barcelona;;Marruecos;;;;;;Derivació serveis socials;;;;2022-07-05 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;37;
+30695315;33;Baja;Brahim;Ouled Haddou;M;19/09/1964;;;;persona33@ejemplo.invalid;Carrer Inventat, 33;8001;Barcelona;Barcelona;;Marruecos;AB6523149;;;;;Dutxa i berenar;;;;2025-05-21 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;58;
+30696759;34;Alta;Joan;Ribas Font;M;24/05/1999;;;;persona34@ejemplo.invalid;Carrer Inventat, 34;8001;Barcelona;Barcelona;;España;;;;;;;;;;2019-03-26 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;51;
+30713980;35;Alta;Babacar;Gueye;M;23/12/1978;;;;persona35@ejemplo.invalid;Carrer Inventat, 35;8001;Barcelona;Barcelona;;Senegal;;;;;;Derivado por Cáritas;;;;2020-08-07 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;59;
+30715470;36;Alta;Amina;Boukhalfa;F;01/12/1994;;;;persona36@ejemplo.invalid;Carrer Inventat, 36;8001;Barcelona;Barcelona;;Argelia;Z2663781H;;;;;Situació de carrer;;;;2025-09-03 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;19;
+30718890;37;Alta;Rafael;Domínguez de los Santos;M;01/12/1983;;;;persona37@ejemplo.invalid;Carrer Inventat, 37;8001;Barcelona;Barcelona;;España;10876671V;;;;;Situación de calle;;;;2024-11-22 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;64;
+30727805;38;Alta;Mourad;Zerrouki;M;22/12/1970;;;;persona38@ejemplo.invalid;Carrer Inventat, 38;8001;Barcelona;Barcelona;;Argelia;PA476727;;;;;Dutxa i berenar;;;;2018-03-17 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;45;
+30761704;39;Baja;Nadia;Belkacem;F;28/07/1996;;;;persona39@ejemplo.invalid;Carrer Inventat, 39;8001;Barcelona;Barcelona;;Argelia;Z1911805G;;;;;Derivació serveis socials;;;;2023-12-02 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;57;
+30793196;40;Alta;Mohamed Ali;Ben Salah;M;03/04/1988;;;;persona40@ejemplo.invalid;Carrer Inventat, 40;8001;Barcelona;Barcelona;;Marruecos;GK4834574;;;;;Infrahabitatge;;;;2023-05-23 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;70;
+30803105;41;Alta;Aminata;Faye;F;09/02/2001;;;;persona41@ejemplo.invalid;Carrer Inventat, 41;8001;Barcelona;Barcelona;;Senegal;Y9465630V;;;;;Situación de calle;;;;2018-08-01 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;33;
+30821739;42;Alta;Samira;Ben Abdallah;F;15/11/1965;;;;persona42@ejemplo.invalid;Carrer Inventat, 42;8001;Barcelona;Barcelona;;Argelia;X9618103D;;;;;Derivació serveis socials;;;;2021-12-26 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;49;
+30865700;43;Alta;Jordi;Puig i Ferrer;M;05/07/2000;;;;persona43@ejemplo.invalid;Carrer Inventat, 43;8001;Barcelona;Barcelona;;España;30226481L;;;;;Situació de carrer;;;;2023-01-16 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;40;
+30866773;44;Alta;Bilal;Ahmed;M;08/07/1952;;;;persona44@ejemplo.invalid;Carrer Inventat, 44;8001;Barcelona;Barcelona;;Pakistán;Y5889282P;;;;;Sense llar;;;;2023-02-06 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;43;
+30869639;45;Alta;Lakhdar;Bensaïd;M;10/04/1993;;;;persona45@ejemplo.invalid;Carrer Inventat, 45;8001;Barcelona;Barcelona;;Argelia;;;;;;Sense ingressos;;;;2021-04-16 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;47;
+30874794;46;Alta;Karim;Hadj-Ali;M;02/05/1954;;;;persona46@ejemplo.invalid;Carrer Inventat, 46;8001;Barcelona;Barcelona;;Argelia;;;;;;Sense llar;;;;2018-09-20 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;61;
+30906551;47;Baja;Youssef;El Idrissi;M;28/11/1975;;;;persona47@ejemplo.invalid;Carrer Inventat, 47;8001;Barcelona;Barcelona;;Marruecos;X7341844Z;;;;;Dutxa i berenar;;;;2022-01-11 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;44;
+30910720;48;Alta;Juan Carlos;Mamani Choque;M;17/01/1998;;;;persona48@ejemplo.invalid;Carrer Inventat, 48;8001;Barcelona;Barcelona;;Bolivia;PA159596;;;;;Sense llar;;;;2020-09-24 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;67;
+30923347;49;Alta;Fatou;Sarr;F;09/08/1965;;;;persona49@ejemplo.invalid;Carrer Inventat, 49;8001;Barcelona;Barcelona;;Senegal;Y7821292H;;;;;Situació de carrer;;;;2022-07-16 00:00:00;Si;Si;No;;;"Nota amb ; entre cometes
+i salt de línia";;Paciente;;;;;;;;;59;
+30938941;50;Alta;Sergi;Mas Valls;M;05/04/1987;;;;persona50@ejemplo.invalid;Carrer Inventat, 50;8001;Barcelona;Barcelona;;España;73468379P;;;;;Voluntari - coordinació;;;;2020-06-28 00:00:00;Si;No;Si;;;;;Otros;;;;;;;;;33;
+30948875;51;Alta;Moussa;Ndiaye;M;25/09/1988;;;;persona51@ejemplo.invalid;Carrer Inventat, 51;8001;Barcelona;Barcelona;;Senegal;A09275462;;;;;Situación de calle;;;;2020-10-09 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;36;
+30960633;52;Alta;Hicham;Lamrani;M;;;;;persona52@ejemplo.invalid;Carrer Inventat, 52;8001;Barcelona;Barcelona;;Marruecos;;;;;;Sense llar;;;;2024-11-15 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;66;
+30961925;53;Alta;Zeeshan;Haider;M;22/06/1994;;;;persona53@ejemplo.invalid;Carrer Inventat, 53;8001;Barcelona;Barcelona;;Pakistán;LM5953477;;;;;Derivado por Cáritas;;;;2018-09-18 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;46;
+30996694;54;Alta;Montserrat;Vilaró Casals;F;15/08/1989;;;;persona54@ejemplo.invalid;Carrer Inventat, 54;8001;Barcelona;Barcelona;;España;29983355A;;;;;Situación de calle;;;;2022-10-13 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;25;
+31007655;55;Alta;Youssouf;Coulibaly;M;24/07/1955;;;;persona55@ejemplo.invalid;Carrer Inventat, 55;8001;Barcelona;Barcelona;;Malí;X6776831L;;;;;Sense llar;;;;2022-09-24 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;47;
+31031871;56;Alta;Yolanda;Benítez Acuña;F;10/02/1988;;;;persona56@ejemplo.invalid;Carrer Inventat, 56;8001;Barcelona;Barcelona;;Paraguay;X3513101N;;;;;Derivado por Cáritas;;;;2022-01-07 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;26;
+31034230;57;Alta;Mamadou;Diallo;M;02/01/1970;;;;persona57@ejemplo.invalid;Carrer Inventat, 57;8001;Barcelona;Barcelona;;Senegal;Z1905994N;;;;;Sense ingressos;;;;2022-02-02 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;41;
+31047001;58;Alta;Núria;Bosch Pujol;F;02/09/1990;;;;persona58@ejemplo.invalid;Carrer Inventat, 58;8001;Barcelona;Barcelona;;España;33506776P;;;;;Sense llar;;;;2024-04-26 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;34;
+31060286;59;Alta;Shahid;Iqbal;M;17/01/1961;;;;persona59@ejemplo.invalid;Carrer Inventat, 59;8001;Barcelona;Barcelona;;Pakistán;Y4687458A;;;;;Infrahabitatge;;;;2020-04-23 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;60;
+31106724;60;Alta;Adrià;Castells i Bertran;M;08/02/1970;;;;persona60@ejemplo.invalid;Carrer Inventat, 60;8001;Barcelona;Barcelona;;España;27582360R;;;;;Derivació serveis socials;;;;2025-11-09 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;44;
+31123122;61;Alta;Darwin Alexis;Cedeño Zambrano;M;01/01/1970;;;;persona61@ejemplo.invalid;Carrer Inventat, 61;8001;Barcelona;Barcelona;;Ecuador;Y6780434W;;;;;Derivació serveis socials;;;;2021-09-23 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;36;
+31136042;62;Alta;Luz Marina;Restrepo Arango;F;22/07/1988;;;;persona62@ejemplo.invalid;Carrer Inventat, 62;8001;Barcelona;Barcelona;;Colombia;X3163297S;;;;;Sense llar;;;;2019-08-17 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;62;
+31137387;63;Alta;Muhammad;Asif;M;17/05/1987;;;;persona63@ejemplo.invalid;Carrer Inventat, 63;8001;Barcelona;Barcelona;;Pakistán;Y8061518D;;;;;Derivació serveis socials;;;;2025-03-19 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;58;
+31142964;64;Alta;Florin;Munteanu;M;07/09/1988;;;;persona64@ejemplo.invalid;Carrer Inventat, 64;8001;Barcelona;Barcelona;;Rumanía;39564633;;;;;Situación de calle;;;;2021-10-28 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;68;
+31163677;65;Alta;Lucía;Moreno Gil;F;21/05/1998;;;;persona65@ejemplo.invalid;Carrer Inventat, 65;8001;Barcelona;Barcelona;;España;37963780A;;;;;Voluntària dimarts i dijous;;;;2024-07-25 00:00:00;Si;No;Si;;;;;Otros;;;;;;;;;40;
+31168966;66;Alta;Said;Ben Moussa;M;10/07/2002;;;;persona66@ejemplo.invalid;Carrer Inventat, 66;8001;Barcelona;Barcelona;;Marruecos;;;;;;Situació de carrer;;;;2025-12-03 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;24;
+31214963;67;Alta;Mouhamed;Ba;M;28/04/1973;;;;persona67@ejemplo.invalid;Carrer Inventat, 67;8001;Barcelona;Barcelona;;Senegal;X3083095Z;;;;;Dutxa i berenar;;;;2019-10-24 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;36;
+31225169;68;Alta;Mohamed Lamine;Ould Cheikh;M;27/03/1982;;;;persona68@ejemplo.invalid;Carrer Inventat, 68;8001;Barcelona;Barcelona;;Mauritania;Y6487162A;;;;;Infrahabitatge;;;;2025-04-27 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;47;
+31235853;69;Alta;Dolores;Cortés Heredia;F;21/04/1953;;;;persona69@ejemplo.invalid;Carrer Inventat, 69;8001;Barcelona;Barcelona;;España;18277169N;;;;;Dutxa i berenar;;;;2020-05-20 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;45;
+31241052;70;Baja;Juan;Pérez Martínez;M;06/02/1979;;;;persona70@ejemplo.invalid;Carrer Inventat, 70;8001;Barcelona;Barcelona;;España;60574702Q;;;;;;;;;2020-05-28 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;24;
+31246812;71;Alta;Ousmane;Fall;M;23/10/1965;;;;persona71@ejemplo.invalid;Carrer Inventat, 71;8001;Barcelona;Barcelona;;Senegal;Z5227319E;;;;;;;;;2023-01-20 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;21;
+31331914;72;Alta;Ioana;Răducanu;F;16/07/1987;;;;persona72@ejemplo.invalid;Carrer Inventat, 72;8001;Barcelona;Barcelona;;Rumanía;Y5850853N;;;;;Dutxa i berenar;;;;2019-05-04 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;62;
+31351935;73;Alta;Abdoulaye;Sow;M;20/05/1957;;;;persona73@ejemplo.invalid;Carrer Inventat, 73;8001;Barcelona;Barcelona;;Senegal;;;;;;Sense ingressos;;;;2023-10-12 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;36;
+31402527;74;Alta;María;García López;F;08/10/1995;;;;persona74@ejemplo.invalid;Carrer Inventat, 74;8001;Barcelona;Barcelona;;España;47779876K;;;;;;;;;2020-02-26 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;21;
+31432216;75;Alta;Elisabet;Torres Mir;F;08/11/1977;;;;persona75@ejemplo.invalid;Carrer Inventat, 75;8001;Barcelona;Barcelona;;España;25224329E;;;;;voluntària cap de setmana;;;;2025-11-20 00:00:00;Si;No;No;;;;;Otros;;;;;;;;;38;
+31454328;76;Alta;Ion;Popescu;M;20/06/2000;;;;persona76@ejemplo.invalid;Carrer Inventat, 76;8001;Barcelona;Barcelona;;Rumanía;X5375112N;;;;;Sense llar;;;;2018-10-05 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;47;
+31457881;77;Alta;Oriol;Serra d'Abadal;M;11/08/1961;;;;persona77@ejemplo.invalid;Carrer Inventat, 77;8001;Barcelona;Barcelona;;España;38736301T;;;;;Sense ingressos;;;;2025-02-26 00:00:00;Si;No;Si;;;;;Paciente;;;;;;;;;30;
+31480018;78;Alta;Rachid;Ouazzani;M;06/01/1979;;;;persona78@ejemplo.invalid;Carrer Inventat, 78;8001;Barcelona;Barcelona;;Marruecos;AB5223894;;;;;Situació de carrer;;;;2021-04-22 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;39;
+31539013;79;Alta;Vasile;Țurcanu;M;09/08/1968;;;;persona79@ejemplo.invalid;Carrer Inventat, 79;8001;Barcelona;Barcelona;;Rumanía;;;;;;Dutxa i berenar;;;;2021-04-15 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;48;
+31558054;80;Baja;Xavier;Roca Vidal;M;26/12/1965;;;;persona80@ejemplo.invalid;Carrer Inventat, 80;8001;Barcelona;Barcelona;;España;20321056G;;;;;Derivació serveis socials;;;;2025-06-23 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;60;
+31561815;81;Alta;Ion;Popescu;M;17/12/1992;;;;persona81@ejemplo.invalid;Carrer Inventat, 81;8001;Barcelona;Barcelona;;Rumanía;59527226;;;;;Derivado por Cáritas;;;;2020-10-20 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;22;
+31588714;82;Alta;Héctor Iván;Del Valle Ortiz;M;23/10/1968;;;;persona82@ejemplo.invalid;Carrer Inventat, 82;8001;Barcelona;Barcelona;;Venezuela;Y2940742E;;;;;Infrahabitatge;;;;2018-11-19 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;65;
+31591848;83;Alta;Laura;Soler Puig;F;02/09/1997;;;;persona83@ejemplo.invalid;Carrer Inventat, 83;8001;Barcelona;Barcelona;;España;11170826W;;;;;Voluntària berenars;;;;2019-03-02 00:00:00;Si;No;No;;;;;Otros;;;;;;;;;52;
+31620499;84;Alta;Khadija;El Fassi;F;12/11/1977;;;;persona84@ejemplo.invalid;Carrer Inventat, 84;8001;Barcelona;Barcelona;;Marruecos;Y7501463G;;;;;Derivado por Cáritas;;;;2021-12-17 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;49;
+31633113;85;Alta;Rosa Elvira;Huamán de la Cruz;F;11/09/1966;;;;persona85@ejemplo.invalid;Carrer Inventat, 85;8001;Barcelona;Barcelona;;Perú;X9342590J;;;;;Derivació serveis socials;;;;2024-08-23 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;69;
+31757723;86;Alta;Mohamed;El Amrani;M;17/01/1965;;;;persona86@ejemplo.invalid;Carrer Inventat, 86;8001;Barcelona;Barcelona;;Marruecos;;;;;;Dutxa i berenar;;;;2022-12-03 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;70;
+31788149;87;Baja;Manuel;Sánchez del Río;M;07/03/1958;;;;persona87@ejemplo.invalid;Carrer Inventat, 87;8001;Barcelona;Barcelona;;España;;;;;;Sense llar;;;;2022-08-05 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;51;
+31800258;88;Alta;Pere;Martí Soler;M;04/10/1989;;;;persona88@ejemplo.invalid;Carrer Inventat, 88;8001;Barcelona;Barcelona;;España;16681835G;;;;;Derivat pel voluntariat de Càritas;;;;2025-01-10 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;45;
+31810277;89;Alta;José Antonio;Muñoz Expósito;M;26/06/1999;;;;persona89@ejemplo.invalid;Carrer Inventat, 89;8001;Barcelona;Barcelona;;España;51195182B;;;;;Situació de carrer;;;;2025-09-19 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;53;
+31819558;90;Alta;Abdelilah;El Ouardi;M;03/03/1984;;;;persona90@ejemplo.invalid;Carrer Inventat, 90;8001;Barcelona;Barcelona;;Marruecos;Z4361405N;;;;;Dutxa i berenar;;;;2023-03-18 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;36;
+31850652;91;Alta;Gheorghe;Stănescu;M;10/11/1967;;;;persona91@ejemplo.invalid;Carrer Inventat, 91;8001;Barcelona;Barcelona;;Rumanía;Z5325692R;;;;;Sense ingressos;;;;2020-08-19 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;50;
+31860729;92;Alta;Marc;Ferrer Bosch;M;15/05/1976;;;;persona92@ejemplo.invalid;Carrer Inventat, 92;8001;Barcelona;Barcelona;;España;62681205H;;;;;Voluntari dutxes;;;;2023-07-20 00:00:00;Si;No;Si;;;Ve els dimarts; porta les tovalloles;;Otros;;;;;;;;;63;
+31864953;93;Alta;Eulàlia;Prat de la Riba;F;11/04/1955;;;;persona93@ejemplo.invalid;Carrer Inventat, 93;8001;Barcelona;Barcelona;;España;15799554A;;;;;Infrahabitatge;;;;2019-10-17 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;56;
+31878522;94;Alta;Ángel;Romero Peñalver;M;03/06/1994;;;;persona94@ejemplo.invalid;Carrer Inventat, 94;8001;Barcelona;Barcelona;;España;;;;;;Derivado por Cáritas;;;;2022-03-25 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;35;
+31903127;95;Baja;Josep Maria;Fàbregas Comas;M;22/01/1992;;;;persona95@ejemplo.invalid;Carrer Inventat, 95;8001;Barcelona;Barcelona;;España;75983357M;;;;;Sense ingressos;;;;2020-04-17 00:00:00;Si;Si;Si;;;;;Paciente;;;;;;;;;65;
+31915285;96;Alta;Miguel Ángel;Iglesias Cabello;M;01/04/1988;;;;persona96@ejemplo.invalid;Carrer Inventat, 96;8001;Barcelona;Barcelona;;España;10860531T;;;;;Derivació serveis socials;;;;2021-03-13 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;58;
+31924972;97;Baja;Andrei;Constantinescu;M;18/04/1995;;;;persona97@ejemplo.invalid;Carrer Inventat, 97;8001;Barcelona;Barcelona;;Rumanía;X1696926D;;;;;Dutxa i berenar;;;;2022-08-03 00:00:00;Si;Si;No;;;;;Paciente;;;;;;;;;33;
+31978523;98;Alta;María Fernanda;Gómez Rodríguez;F;16/12/1996;;;;persona98@ejemplo.invalid;Carrer Inventat, 98;8001;Barcelona;Barcelona;;Colombia;X5907346A;;;;;Sense llar;;;;2019-08-02 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;36;
+31980555;99;Alta;Driss;El Khayati;M;11/02/1966;;;;persona99@ejemplo.invalid;Carrer Inventat, 99;8001;Barcelona;Barcelona;;España;26031614F;;;;;Suport torn de tarda;;;;2021-03-09 00:00:00;Si;Si;Si;;;;;Otros;;;;;;;;;67;
+31996000;100;Alta;María;García López;F;03/08/1989;;;;persona100@ejemplo.invalid;Carrer Inventat, 100;8001;Barcelona;Barcelona;;España;73059586V;;;;;Sense llar;;;;2019-04-15 00:00:00;Si;No;No;;;;;Paciente;;;;;;;;;67;
