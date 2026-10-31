@@ -1,7 +1,6 @@
-# Heura Accesos — Propuesta de diseño (pendiente de validar)
+# Heura Accesos — Diseño del MVP (validado el 31/10/2026)
 
-> Documento de diseño previo al desarrollo del MVP. **No se ha escrito código todavía.**
-> Las dudas del final deben resolverse (o aceptarse los valores por defecto) antes de programar.
+> Diseño validado por la persona responsable. Las decisiones sobre las dudas están en la sección final.
 
 ## 1. Ficheros entregables
 
@@ -47,6 +46,8 @@ Un futuro `RepositorioSheets` implementaría lo mismo llamando a Apps Script. El
 ```js
 Persona   { id: "12345", estado: "Alta"|"Baja", nombre, apellidos, sexo,
             fechaNac: "1987-03-14"|null, documento: "X1234567L"|"",
+            archivada: bool,   // ya no está en el último CSV: se guarda solo id + nombre + apellidos,
+                               // no sale en la búsqueda, pero el histórico sigue mostrando su nombre
             claveBusqueda (precalculada, solo en memoria) }
 
 Temporal  { id: "TMP-0001", nombre, apellidos, sexo, fechaNac, documento,
@@ -56,7 +57,10 @@ Temporal  { id: "TMP-0001", nombre, apellidos, sexo, fechaNac, documento,
 Fichaje   { id: uuid, personaId: "12345"|"TMP-0001", servicio: "MERIENDA"|"DUCHA",
             fechaHora: ISO, dia: "2026-10-30" (hora local), voluntario,
             revisarEstado: bool, repetidoConfirmado: bool,
-            idOriginal: "TMP-0001"|null   // si venía de un temporal ya fusionado
+            idOriginal: "TMP-0001"|null,  // si venía de un temporal ya fusionado
+            anulado: bool, anuladoPor, anuladoEn,   // se marca, nunca se borra
+            historialCambios: [{fechaHora, voluntario, cambio}],
+            consolidado: false            // reservado para el futuro "cierre de cuentas"
           }
 
 Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fallidos,
@@ -98,24 +102,25 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 1. **Configuración inicial:** crear PIN de acceso y PIN de coordinación, con un aviso destacado de que si se olvidan los datos se pierden. Después se pide almacenamiento persistente.
 2. **Desbloqueo:** teclado numérico grande.
 3. **Inicio:** botones grandes MERIENDA / DUCHA, nombre del voluntario, aviso si la copia tiene más de 7 días, aviso permanente de que borrar los datos de Chrome lo elimina todo.
-4. **Buscar y fichar:** campo de búsqueda con el foco puesto y botón grande "Registrar". Confirmación verde durante 2 s, o aviso naranja si ya fichó hoy o está de Baja. Botón "No está en la lista".
-5. **Alta temporal:** formulario, luego "¿Es alguna de estas?", luego guardar y fichar en el mismo paso.
-6. **Coordinación** (pide el PIN): Importar CSV (con resumen y conciliación), Fichajes (filtros, totales y exportar), Temporales pendientes (exportar), Copias, Ajustes (cambiar PINes, estado del almacenamiento persistente, borrar todo).
+4. **Buscar y fichar:** campo de búsqueda con el foco puesto y botón grande "Registrar". Confirmación verde durante 2 s con botón "Deshacer", o aviso naranja si ya fichó hoy o está de Baja. Botón "No está en la lista".
+5. **Alta temporal:** formulario (sexo: `M` / `F` / sin indicar), luego "¿Es alguna de estas?", luego guardar y fichar en el mismo paso.
+6. **Coordinación** (pide el PIN): Importar CSV (con resumen y conciliación), Fichajes (filtros, totales, corregir o anular fichajes abiertos, exportar), Temporales pendientes (exportar), Copias, Ajustes (cambiar PINes, estado del almacenamiento persistente, borrar todo).
 
 ---
 
-## Dudas abiertas (con el valor por defecto propuesto)
+## Decisiones sobre las dudas (validadas el 31/10/2026)
 
-1. **Alcance del PIN de coordinación.** En una app sin servidor, alguien con el PIN de acceso y conocimientos técnicos podría leer el histórico desde las herramientas de Chrome, porque la misma clave descifra todo.
-   - **Opción A (recomendada para el MVP):** el PIN de coordinación controla la interfaz y cifra las copias.
-   - **Opción B:** separación real. Los fichajes se guardan con una clave pública: el voluntario puede escribir pero no leer el histórico. Solo los del día quedan accesibles, para el aviso de "ya fichó". Es más segura pero más compleja.
-2. **Personas que desaparecen del CSV nuevo.** Por defecto: guardar un registro archivado (solo nombre e ID) para que sus fichajes antiguos sigan mostrando un nombre. Si no, en el histórico solo se vería el ID.
-3. **Restaurar una copia.** Por defecto: **sustituir** todo lo que hay en el dispositivo, con doble confirmación, porque solo hay un dispositivo.
-4. **Corregir errores.** Por defecto: botón "Deshacer" durante los 2 s de confirmación, y opción de anular un fichaje desde coordinación. Los anulados quedan marcados, no borrados.
-5. **Exportar fichajes.** Por defecto, por minimizar datos: solo ID, servicio, fecha, hora, voluntario y avisos, más una columna opcional con el nombre.
-6. **Sexo.** ¿Qué valores trae ClinicCloud exactamente (`Hombre`/`Mujer`, `H`/`M`, otros)? Se guarda tal cual, pero el formulario necesita opciones.
-7. **Volumen aproximado.** ¿Cuántos fichajes al día y cuántas personas en el CSV? Por debajo de unos 100.000 fichajes al año, descifrarlo todo en memoria va bien. Por encima, se agruparían por mes.
-8. **Conservación de datos.** ¿Hay que borrar automáticamente los fichajes de más de X meses? Por defecto: no, de momento, pero conviene definirlo por protección de datos.
-9. **Varios dispositivos.** Los IDs `TMP-0001` chocarían entre tablets. ¿Prefijo de dispositivo ya (`TMP-A-0001`) o más adelante? Por defecto: más adelante.
-10. **Nombre de la app e icono.** Por defecto: "Heura Accesos", sin colores corporativos definidos.
-11. **Fin del día.** Por defecto: el día cuenta según la hora local del dispositivo, a medianoche.
+1. **PIN de coordinación:** opción A. Controla el acceso a las pantallas de gestión y cifra las copias. Una sola clave de datos.
+2. **Personas que desaparecen del CSV:** se archivan (solo ID, nombre y apellidos). No salen en la búsqueda, pero el histórico sigue mostrando su nombre.
+3. **Restaurar copia:** sustituye todo lo que hay en el dispositivo, con doble confirmación.
+4. **Corregir errores:** los fichajes quedan **abiertos** hasta un futuro "cierre de cuentas", que no forma parte del MVP.
+   - Botón "Deshacer" durante los 2 s de confirmación.
+   - Desde coordinación se pueden corregir o anular los fichajes abiertos. Lo anulado queda marcado, nunca se borra, y cada cambio queda anotado en el propio fichaje.
+   - Campo `consolidado` (siempre `false` por ahora), reservado para el cierre: confirmar la información y validar a los usuarios no registrados.
+5. **Exportar fichajes:** solo la información mínima: ID (o ID provisional), servicio, fecha, hora, voluntario y avisos (revisar estado, repetido, anulado). Sin nombre ni otros datos personales.
+6. **Sexo:** de momento `M` / `F` (más "sin indicar" en el formulario). El valor del CSV se guarda tal cual.
+7. **Volumen:** pequeño (menos de 1.000 personas y menos de 200 fichajes al día). Todo se descifra en memoria.
+8. **Conservación:** sin borrado automático de momento. Conviene fijar un plazo más adelante por protección de datos.
+9. **Varias tablets:** el prefijo de dispositivo queda para más adelante. IDs `TMP-0001`, `TMP-0002`…
+10. **Nombre e icono:** "Heura Accesos", con icono y colores neutros.
+11. **Fin del día:** medianoche, hora local del dispositivo.

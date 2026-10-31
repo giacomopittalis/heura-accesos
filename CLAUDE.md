@@ -2,9 +2,10 @@
 
 ## Estado actual
 - Hecho: `.gitignore` (excluye todos los CSV salvo `usuarios_sinteticos.csv`).
-- Hecho: propuesta de diseño en `DISENO.md` (modelo de datos, estructura, cifrado, búsqueda, pantallas).
-- **Pendiente:** que la persona responsable valide `DISENO.md` y responda a sus "Dudas abiertas"
-  (o acepte los valores por defecto). **No empezar a programar hasta esa validación.**
+- Hecho: diseño en `DISENO.md` (modelo de datos, estructura, cifrado, búsqueda, pantallas).
+- Hecho: diseño **validado** el 31/10/2026; las decisiones están al final de `DISENO.md`.
+- **Siguiente:** programar los entregables (`usuarios_sinteticos.csv`, `index.html`, `manifest.json`,
+  `sw.js`, iconos, `README.md`).
 
 ## Reglas del proyecto
 - Idioma de la app, del README y de las conversaciones: castellano.
