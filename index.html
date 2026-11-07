@@ -149,7 +149,16 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.3.0';
+const VERSION_APP = '1.4.0';
+
+/* Opciones de funcionamiento */
+const OPCIONES = {
+  // Pedir en la pantalla de inicio qué voluntario/a registra. Desactivado de momento:
+  // el código se conserva; para recuperarlo basta con poner true.
+  PEDIR_VOLUNTARIO: false,
+  // Letras (sin contar espacios) que hay que escribir para que aparezcan sugerencias en la puerta.
+  MIN_CARACTERES_BUSQUEDA: 5,
+};
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
@@ -210,6 +219,7 @@ const TEXTOS = {
     busq_cambiar: 'Cambiar servicio',
     busq_placeholder: 'Nombre, apellidos o documento',
     busq_sin_resultados: 'No se ha encontrado a nadie.',
+    busq_minimo: 'Sigue escribiendo: las sugerencias aparecen a partir de {n} letras.',
     busq_no_esta: 'No está en la lista',
     etiqueta_temporal: 'Temporal',
     etiqueta_baja: 'Baja',
@@ -841,6 +851,9 @@ const Datos = {
     return n ? `${n} (${id})` : T('persona_desconocida', { id });
   },
   guardarConfig() { return repo().guardarConfig(Estado.config); },
+  // Voluntario/a que se anota en los registros (vacío si la app no lo pide)
+  voluntario() { return OPCIONES.PEDIR_VOLUNTARIO ? (Estado.config.voluntario || '') : ''; },
+  voluntarioId() { return OPCIONES.PEDIR_VOLUNTARIO ? (Estado.config.voluntarioId || '') : ''; },
 };
 
 const Busqueda = {
@@ -934,7 +947,7 @@ const Fichajes = {
     const f = {
       id: crypto.randomUUID(), personaId: entrada.id, servicio: Estado.config.servicio,
       fechaHora: ahora.toISOString(), dia: Util.diaLocal(ahora),
-      voluntario: Estado.config.voluntario || '', voluntarioId: Estado.config.voluntarioId || '',
+      voluntario: Datos.voluntario(), voluntarioId: Datos.voluntarioId(),
       revisarEstado: entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado),
       repetidoConfirmado: !!repetidoConfirmado, idOriginal: null,
       anulado: false, anuladoPor: null, anuladoEn: null, motivoAnulacion: '',
@@ -952,7 +965,7 @@ const Fichajes = {
   },
   // Cierra (consolida) todos los registros abiertos de un día. Devuelve cuántos.
   async cerrarDia(dia) {
-    const en = new Date().toISOString(), por = Estado.config.voluntario || '';
+    const en = new Date().toISOString(), por = Datos.voluntario();
     const lista = Estado.fichajes.filter(f => f.dia === dia && !f.consolidado);
     for (const f of lista) { f.consolidado = true; f.consolidadoEn = en; f.consolidadoPor = por; }
     await repo().fichajes.actualizarVarios(lista);
@@ -968,7 +981,7 @@ const Fichajes = {
   async anular(f, motivo = '') {
     if (f.consolidado) return;
     f.anulado = true;
-    f.anuladoPor = Estado.config.voluntario || '';
+    f.anuladoPor = Datos.voluntario();
     f.anuladoEn = new Date().toISOString();
     f.motivoAnulacion = motivo;
     f.historialCambios.push({ fechaHora: f.anuladoEn, voluntario: f.anuladoPor, cambio: T('cambio_anulado') + (motivo ? ` (${motivo})` : '') });
@@ -987,7 +1000,7 @@ const Fichajes = {
       f.revisarEstado = entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado);
     }
     if (!cambios.length) return false;
-    f.historialCambios.push({ fechaHora: new Date().toISOString(), voluntario: Estado.config.voluntario || '', cambio: cambios.join('; ') });
+    f.historialCambios.push({ fechaHora: new Date().toISOString(), voluntario: Datos.voluntario(), cambio: cambios.join('; ') });
     await repo().fichajes.actualizar(f);
     return true;
   },
@@ -999,7 +1012,7 @@ const Temporales = {
       id: await repo().temporales.siguienteId(),
       nombre: datos.nombre, apellidos: datos.apellidos, sexo: datos.sexo || '',
       fechaNac: datos.fechaNac || null, documento: datos.documento || '', observaciones: datos.observaciones || '',
-      creado: new Date().toISOString(), creadoPor: Estado.config.voluntario || '',
+      creado: new Date().toISOString(), creadoPor: Datos.voluntario(),
       estado: 'pendiente', fusionadoCon: null, fusionadoEn: null,
     };
     await repo().temporales.guardar(t);
@@ -1398,8 +1411,8 @@ const Pantallas = {
       ${sinCerrar.length ? `<div class="caja aviso"><strong>${esc(T('inicio_dias_sin_cerrar', { n: sinCerrar.length, d: sinCerrar.slice(0, 5).map(([d]) => Util.isoADMY(d)).join(', ') + (sinCerrar.length > 5 ? '…' : '') }))}</strong>
         <div class="fila"><button class="btn" id="b-cierre">${esc(T('inicio_cerrar_dias'))}</button></div></div>` : ''}
       ${Estado.personas.length ? '' : `<div class="caja info">${esc(T('inicio_sin_lista'))}</div>`}
-      <h2>${esc(T('inicio_voluntario'))}</h2>
-      <div id="vol-zona"></div>
+      ${OPCIONES.PEDIR_VOLUNTARIO ? `<h2>${esc(T('inicio_voluntario'))}</h2>
+      <div id="vol-zona"></div>` : ''}
       <h2>${esc(T('inicio_servicio'))}</h2>
       <div class="servicios">${['MERIENDA', 'DUCHA'].map(x =>
         `<button class="btn-servicio ${x} ${x === s ? 'activo' : ''}" data-s="${x}">${esc(T('servicio_' + x))}</button>`).join('')}</div>
@@ -1436,14 +1449,14 @@ const Pantallas = {
       });
     };
     // Si el voluntario guardado ya no está en la lista, hay que elegirlo otra vez
-    if (Estado.config.voluntarioId && !Estado.personas.some(p => p.id === Estado.config.voluntarioId && !p.archivada)) {
+    if (OPCIONES.PEDIR_VOLUNTARIO && Estado.config.voluntarioId && !Estado.personas.some(p => p.id === Estado.config.voluntarioId && !p.archivada)) {
       Estado.config.voluntario = ''; Estado.config.voluntarioId = '';
       await Datos.guardarConfig();
     }
-    pintarVol();
+    if (OPCIONES.PEDIR_VOLUNTARIO) pintarVol();
     $('#b-bloquear').addEventListener('click', () => Sesion.bloquear());
     $$('.btn-servicio').forEach(b => b.addEventListener('click', () => UI.conError(async () => {
-      if (!Estado.config.voluntarioId) {
+      if (OPCIONES.PEDIR_VOLUNTARIO && !Estado.config.voluntarioId) {
         if ($('#vol-err')) { $('#vol-err').textContent = T('inicio_voluntario_falta'); $('#vol-q').focus(); }
         return;
       }
@@ -1459,10 +1472,10 @@ const Pantallas = {
   // ---------- Búsqueda y fichaje ----------
   busqueda(textoInicial = '') {
     const s = Estado.config.servicio;
-    if (!s || !Estado.config.voluntarioId) { Pantallas.inicio(); return; }
+    if (!s || (OPCIONES.PEDIR_VOLUNTARIO && !Estado.config.voluntarioId)) { Pantallas.inicio(); return; }
     UI.mostrar(`<div class="barra ${s}">
         <div class="servicio">${esc(T('servicio_' + s))}</div>
-        ${Estado.config.voluntario ? `<div class="quien">${esc(Estado.config.voluntario)}</div>` : ''}
+        ${Datos.voluntario() ? `<div class="quien">${esc(Datos.voluntario())}</div>` : ''}
         <button class="btn" id="b-cambiar">${esc(T('busq_cambiar'))}</button>
         <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
       <div class="pantalla-busqueda"><div>
@@ -1493,8 +1506,13 @@ const Pantallas = {
     pintarHoy();
     let resultados = [];
     const pintarResultados = () => {
+      const n = Util.normalizar(q.value).replace(/ /g, '').length;
+      if (n < OPCIONES.MIN_CARACTERES_BUSQUEDA) {
+        resultados = [];
+        zona.innerHTML = n ? `<p class="vacio">${esc(T('busq_minimo', { n: OPCIONES.MIN_CARACTERES_BUSQUEDA }))}</p>` : '';
+        return;
+      }
       resultados = Busqueda.buscar(q.value);
-      if (Util.normalizar(q.value).replace(/ /g, '').length < 2) { zona.innerHTML = ''; return; }
       zona.innerHTML = resultados.length
         ? `<div class="resultados">${resultados.map((r, i) => `<button class="resultado" data-i="${i}">${Pantallas.htmlPersona(r.entrada)}</button>`).join('')}</div>`
         : `<p class="vacio">${esc(T('busq_sin_resultados'))}</p>`;

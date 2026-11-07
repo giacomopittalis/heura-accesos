@@ -13,7 +13,7 @@ App de registro de accesos para una pequeña asociación de Barcelona que atiend
   - en una tablet Android, publicada en GitHub Pages e instalada como PWA (aún no publicada).
 - **Repositorio:** local, en el ordenador del responsable (no subido a GitHub todavía). Ficheros principales: `index.html`, `manifest.json`, `sw.js`, `usuarios_sinteticos.csv` (100 personas inventadas), `README.md`, `DISENO.md`, `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y `empaquetar.sh`.
 
-## Cómo funciona (versión actual: 1.3.0)
+## Cómo funciona (versión actual: 1.4.0)
 
 1. **Primera vez:** se crean dos PIN, uno de **acceso** (voluntarios) y otro de **coordinación**. Si se olvidan los dos, los datos son irrecuperables.
 2. **Importar contactos (coordinación):** el CSV de ClinicCloud.
@@ -24,8 +24,8 @@ App de registro de accesos para una pequeña asociación de Barcelona que atiend
    - Las filas desplazadas por un «;» dentro de una nota se recolocan solas, sin avisar.
    - Importar sustituye la lista, pero nunca borra los registros de entrada.
 3. **En la puerta:**
-   - se elige al **voluntario que registra** (obligatorio, de entre los TIPO «Otros») y el **servicio**;
-   - se busca a la persona: tolerante a acentos, al orden de las palabras, a errores y a variantes como Mohamed/Muhammad, y también por documento. Solo se muestran los 3 últimos caracteres del documento;
+   - se elige el **servicio**. Ya no se pide voluntario: el código existe, pero está desactivado con `OPCIONES.PEDIR_VOLUNTARIO`;
+   - se busca a la persona, **con sugerencias a partir de 5 letras**: tolerante a acentos, al orden de las palabras, a errores y a variantes como Mohamed/Muhammad, y también por documento. Solo se muestran los 3 últimos caracteres del documento;
    - se pulsa **Registrar entrada**: confirmación verde durante 2 s, con botón **Deshacer**;
    - la **lista del día**, con su contador, está siempre a la vista;
    - si alguien ya vino hoy, avisa pero deja registrarle. Si su ficha está de Baja, se registra igualmente y se marca para revisar;

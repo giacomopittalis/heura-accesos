@@ -174,3 +174,9 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 ## Mejora pendiente (no incluida en la versión de prueba)
 
 - En la pantalla de registro, el botón «Cambiar servicio» es la única salida hacia el inicio, donde se cambia de voluntario y se llega a Coordinación → Cerrar el día. Propuesta para después de la prueba: en la barra superior, un botón con el nombre del voluntario para cambiarlo sin salir, «Inicio» en lugar de «Cambiar servicio», y un botón «Cerrar el día» que pida el PIN de coordinación. De momento solo está explicado en la documentación.
+
+## Cambios posteriores (07/11/2026, v1.4.0)
+
+- **Ya no se elige voluntario.** El inicio solo pide el servicio, y los registros guardan `voluntario` e `voluntarioId` vacíos. El código se conserva tras `OPCIONES.PEDIR_VOLUNTARIO = false`; con `true`, vuelve el comportamiento de la v1.1 a la v1.3. Las personas con TIPO «Otros» se siguen importando marcadas y siguen sin salir al registrar entradas.
+- **La búsqueda de la puerta sugiere a partir de 5 letras** (`OPCIONES.MIN_CARACTERES_BUSQUEDA`), sin contar espacios. Con menos, se muestra «Sigue escribiendo…». Las demás búsquedas (corregir un registro, ¿Es alguna de estas?) no cambian.
+- La prueba automática ahora está en el proyecto: `pruebas/prueba_e2e.py`.

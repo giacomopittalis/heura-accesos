@@ -77,7 +77,7 @@ No uses el modo incógnito: al cerrarlo se borra todo.
 5. **Borra el CSV del ordenador o la tablet** cuando termines. Contiene datos personales sin cifrar.
 
 Qué conviene saber:
-- **La columna TIPO decide** quién es quién: `Paciente` es usuario y `Otros` es voluntario. Al registrar entradas solo salen usuarios; al elegir quién registra, solo voluntarios. Si TIPO viene vacío o con otro valor, la persona se trata como usuario y el resumen lo indica.
+- **La columna TIPO decide** quién es quién: `Paciente` es usuario y `Otros` es voluntario. Al registrar entradas solo salen usuarios. Si TIPO viene vacío o con otro valor, la persona se trata como usuario y el resumen lo indica.
 - **Nadie se rechaza por su ESTADO** (Activo, Baja…). Si la ficha está de Baja, la persona se registra igualmente y el registro queda marcado para revisar.
 - Una fecha de nacimiento mal escrita tampoco impide importar: los años de 2 cifras (`17/08/93`) se completan y las fechas imposibles se quedan sin fecha.
 - Si una nota u otro texto libre trae un ";" sin comillas, la app recoloca esa fila automáticamente.
@@ -91,13 +91,12 @@ Para probar sin datos reales, importa `usuarios_sinteticos.csv`.
 ## 4. Uso diario en la puerta
 
 1. Abre la app y escribe el PIN de acceso.
-2. En **Voluntario/a que registra**, busca tu nombre en la lista y tócalo. **Es obligatorio.**
-3. Toca **MERIENDA** o **DUCHA**.
-4. Escribe parte del nombre, de los apellidos o del documento. Toca a la persona y pulsa **Registrar entrada**.
-5. La pantalla se pone verde durante 2 segundos. Si te has equivocado, pulsa **Deshacer**.
-6. La **lista de hoy** está siempre a la vista, a la derecha o debajo, con un **contador de accesos**. Cada persona registrada se añade arriba.
-7. Si la persona no aparece, pulsa **No está en la lista** y rellena lo mínimo. La app enseña primero personas parecidas, para no duplicar a nadie.
-8. **Cambio de voluntario o cierre del día:** desde la pantalla de registro, el botón **Cambiar servicio** vuelve al inicio. Allí está **Cambiar**, junto al nombre del voluntario, y **Coordinación → Cerrar el día**.
+2. Toca **MERIENDA** o **DUCHA**.
+3. Escribe parte del nombre, de los apellidos o del documento. **Las sugerencias aparecen a partir de 5 letras.** Toca a la persona y pulsa **Registrar entrada**.
+4. La pantalla se pone verde durante 2 segundos. Si te has equivocado, pulsa **Deshacer**.
+5. La **lista de hoy** está siempre a la vista, a la derecha o debajo, con un **contador de accesos**. Cada persona registrada se añade arriba.
+6. Si la persona no aparece, pulsa **No está en la lista** y rellena lo mínimo. La app enseña primero personas parecidas, para no duplicar a nadie.
+7. **Cierre del día:** desde la pantalla de registro, el botón **Cambiar servicio** vuelve al inicio, donde está **Coordinación → Cerrar el día**.
 
 Además:
 - Si alguien ya entró hoy en ese servicio, la app avisa, pero deja registrarle otra vez.
@@ -145,7 +144,6 @@ Tras 10 intentos fallidos, la app obliga a esperar cada vez más entre intento e
 | "Esta app necesita abrirse por HTTPS" | Estás abriendo el fichero directamente. Usa la dirección de GitHub Pages. |
 | Las tablets no ven la versión nueva | ¿Cambiaste `VERSION` en `sw.js`? Abre la app con internet y pulsa **Actualizar** cuando lo proponga. |
 | El CSV da "faltan columnas" | Revisa que sea el export de contactos de ClinicCloud, separado por punto y coma, y que traiga las columnas del apartado 3. |
-| Un voluntario no sale al elegir quién registra | En ClinicCloud su TIPO debe ser `Otros`. Corrígelo, exporta e importa otra vez. |
 | Muchas "filas con errores" | El resumen dice la línea y el motivo, normalmente una fecha mal escrita o un ESTADO distinto de Alta o Baja. Corrígelo en ClinicCloud y vuelve a exportar. |
 | Alguien no aparece en la búsqueda | Prueba solo con el apellido o con los últimos números del documento. Si de verdad no está, usa **No está en la lista**. |
 | La app ha perdido los datos | Restaura la última copia (apartado 6), es decir, la copia cifrada del último cierre del día. |
@@ -154,3 +152,10 @@ Tras 10 intentos fallidos, la app obliga a esperar cada vez más entre intento e
 ## Para quien quiera probarla en su ordenador
 
 En la carpeta del proyecto, ejecuta `python3 -m http.server 8000` y abre `http://localhost:8000` en Chrome.
+
+## Para quien mantenga el código
+
+- **Opciones** al principio de `index.html`, en el objeto `OPCIONES`:
+  - `PEDIR_VOLUNTARIO` (ahora `false`): pide en el inicio qué voluntario registra. El código está completo; basta con ponerlo a `true`.
+  - `MIN_CARACTERES_BUSQUEDA` (ahora `5`): letras a partir de las cuales salen sugerencias en la puerta.
+- **Prueba automática:** `python pruebas/prueba_e2e.py` (necesita `pip install playwright` y `playwright install chromium-headless-shell`). Prueba la app entera en Chromium con datos inventados.

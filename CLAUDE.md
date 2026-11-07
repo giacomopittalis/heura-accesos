@@ -14,6 +14,9 @@
   ID, estado, nombre, apellidos, sexo, fecha, documento y tipo. ~2.642 contactos reales: rendimiento medido.
 - Hecho: v1.3.0. **Cerrar el día** (consolidación de registros) y **exportación final** (CSV del día y
   copia cifrada). Guía de prueba para la dirección en `PRUEBA-MVP.html` (también en el zip).
+- Hecho: v1.4.0. **Ya no se elige voluntario** (código conservado, `OPCIONES.PEDIR_VOLUNTARIO = false`) y la
+  búsqueda de la puerta sugiere **a partir de 5 letras** (`OPCIONES.MIN_CARACTERES_BUSQUEDA`).
+  Prueba automática en `pruebas/prueba_e2e.py` (Playwright).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad
   propuestas (lista cifrada, PIN más largos, quitar la entrada con el PIN de coordinación en el bloqueo).
 - La persona responsable pegó en el chat una fila real (sus propios datos) para mostrar el formato:
