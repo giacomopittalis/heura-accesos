@@ -28,7 +28,9 @@
 - Hecho: v1.6.0. **Cambia el encargo original:** se ocultan las copias de seguridad (pestaña Còpies, aviso de
   7 días y botón del cierre; `OPCIONES.COPIAS = false`) y Configuració solo deja cambiar los PIN y ver la versión
   (`OPCIONES.AJUSTES_COMPLETOS = false`: almacenamiento persistente, resumen y «Esborrar totes les dades»).
-  El código se conserva. La prueba activa las copias con `localStorage.heura_copias = '1'`.
+  También se oculta la pestaña Tanca el dia y el aviso de días sin cerrar (`OPCIONES.CIERRE = false`): basta con
+  Registres y su botón Exporta; los registros se pueden corregir siempre (queda historial).
+  El código se conserva. La prueba activa copias y cierre con `localStorage.heura_copias = '1'`.
 - Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
   nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad

@@ -164,9 +164,12 @@ const OPCIONES = {
   // Configuración completa (almacenamiento persistente, resumen de datos y «Borrar todos los datos»).
   // Desactivado: en Configuración solo queda el cambio de PIN. Para recuperarlo, poner true.
   AJUSTES_COMPLETOS: false,
+  // Pestaña «Cerrar el día» (bloquea los registros del día) y aviso de días sin cerrar en el inicio.
+  // Desactivado: basta con la pestaña Registros y su botón Exportar. Para recuperarlo, poner true.
+  CIERRE: false,
 };
-// Solo para la prueba automática: activa las copias en ese navegador.
-try { if (localStorage.getItem('heura_copias') === '1') OPCIONES.COPIAS = true; } catch { /* sin almacenamiento */ }
+// Solo para la prueba automática: activa las copias y el cierre del día en ese navegador.
+try { if (localStorage.getItem('heura_copias') === '1') OPCIONES.COPIAS = OPCIONES.CIERRE = true; } catch { /* sin almacenamiento */ }
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz, en castellano ("es") y en
@@ -186,7 +189,7 @@ const TEXTOS = {
     conf_aviso: 'IMPORTANTE: si se olvidan los PIN, los datos NO se pueden recuperar de ninguna manera. Nadie puede recuperarlos, tampoco quien hizo la app. Apuntadlos en un lugar seguro y haced copias de seguridad a menudo.',
     conf_intro_sc: 'Vas a crear dos PIN. El PIN de acceso lo usan los voluntarios para abrir la app. El PIN de coordinación sirve para importar, exportar, consultar el histórico y cambiar ajustes.',
     conf_aviso_sc: 'IMPORTANTE: si se olvidan los PIN, los datos NO se pueden recuperar de ninguna manera. Nadie puede recuperarlos, tampoco quien hizo la app. Apuntadlos en un lugar seguro.',
-    aviso_borrado_chrome_sc: 'Atención: borrar los datos de Chrome o desinstalar la app elimina toda la información guardada en este aparato. Descargad el CSV de cada día al cerrarlo.',
+    aviso_borrado_chrome_sc: 'Atención: borrar los datos de Chrome o desinstalar la app elimina toda la información guardada en este aparato. Exportad los registros a menudo desde Coordinación → Registros.',
     cierre_export_intro_sc: 'Descarga el fichero y guárdalo fuera de este aparato, por ejemplo en el pendrive de la asociación.',
     cierre_csv_sc: 'Registros del día (CSV)',
     aj_borrar_conf1_sc: '¿Borrar TODOS los datos de este dispositivo? Se pierden para siempre.',
@@ -412,7 +415,7 @@ const TEXTOS = {
     conf_aviso: 'IMPORTANT: si s’obliden els PIN, les dades NO es poden recuperar de cap manera. Ningú no les pot recuperar, tampoc qui ha fet l’app. Apunteu-los en un lloc segur i feu còpies de seguretat sovint.',
     conf_intro_sc: 'Crearàs dos PIN. El PIN d’accés el fan servir els voluntaris per obrir l’app. El PIN de coordinació serveix per importar, exportar, consultar l’historial i canviar la configuració. Per entrar a coordinació, escriu el PIN de coordinació a la pantalla de bloqueig.',
     conf_aviso_sc: 'IMPORTANT: si s’obliden els PIN, les dades NO es poden recuperar de cap manera. Ningú no les pot recuperar, tampoc qui ha fet l’app. Apunteu-los en un lloc segur.',
-    aviso_borrado_chrome_sc: 'Atenció: esborrar les dades de Chrome o desinstal·lar l’app elimina tota la informació desada en aquest aparell. Descarregueu el CSV de cada dia en tancar-lo.',
+    aviso_borrado_chrome_sc: 'Atenció: esborrar les dades de Chrome o desinstal·lar l’app elimina tota la informació desada en aquest aparell. Exporteu els registres sovint des de Coordinació → Registres.',
     cierre_export_intro_sc: 'Descarrega el fitxer i desa’l fora d’aquest aparell, per exemple al llapis de memòria de l’associació.',
     cierre_csv_sc: 'Registres del dia (CSV)',
     aj_borrar_conf1_sc: 'Vols esborrar TOTES les dades d’aquest dispositiu? Es perden per sempre.',
@@ -1649,7 +1652,7 @@ const Pantallas = {
     const avisoCopia = !OPCIONES.COPIAS ? '' : ultima === undefined || ultima === null ? T('inicio_aviso_copia_nunca')
       : dias > 7 ? T('inicio_aviso_copia', { d: dias }) : '';
     const s = Estado.config.servicio;
-    const sinCerrar = Fichajes.diasSinCerrar();
+    const sinCerrar = OPCIONES.CIERRE ? Fichajes.diasSinCerrar() : [];
     UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
         <h1 style="margin:0">${esc(T('app_nombre'))}</h1>
         <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
@@ -1889,7 +1892,7 @@ const Pantallas = {
       if (!pin || !Estado.clave) return;
       Estado.coordinacion = true;
     }
-    const tabs = ['importar', 'fichajes', 'cierre', 'temporales', 'copias', 'ajustes'].filter(t => t !== 'copias' || OPCIONES.COPIAS);
+    const tabs = ['importar', 'fichajes', 'cierre', 'temporales', 'copias', 'ajustes'].filter(t => (t !== 'copias' || OPCIONES.COPIAS) && (t !== 'cierre' || OPCIONES.CIERRE));
     if (!tabs.includes(tab)) tab = 'importar';
     UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
         <h1 style="margin:0">${esc(T('coord_titulo'))}</h1>
@@ -1984,7 +1987,7 @@ const Secciones = {
         <div><label for="f-pers">${esc(T('fich_persona'))}</label><input type="search" id="f-pers" autocomplete="off" value="${esc(fl.persona)}"></div>
       </div>
       <div class="fila"><label class="check" style="margin:0"><input type="checkbox" id="f-anul" ${fl.anulados ? 'checked' : ''}> ${esc(T('fich_anulados'))}</label>
-        <button class="btn" id="f-exp">${esc(T('fich_exportar'))}</button></div>
+        <button class="btn primario" id="f-exp">${esc(T('fich_exportar'))}</button></div>
       <div id="f-res"></div>`;
     const leer = () => {
       fl.desde = $('#f-desde', cont).value; fl.hasta = $('#f-hasta', cont).value;

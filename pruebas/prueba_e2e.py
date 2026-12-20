@@ -18,7 +18,7 @@ URL = f'http://localhost:{PORT}/'
 PIN_A, PIN_C = '123456', '654321'
 # La app está en catalán; la prueba comprueba los textos en castellano
 CASTELLANO = "try { localStorage.setItem('heura_idioma', 'es') } catch (e) {}"
-# Las copias están ocultas (OPCIONES.COPIAS = false); se activan aquí para seguir probándolas
+# Las copias y el cierre están ocultos (OPCIONES.COPIAS / CIERRE = false); se activan aquí para seguir probándolos
 COPIAS = "try { localStorage.setItem('heura_copias', '1') } catch (e) {}"
 
 fallos = []
@@ -212,7 +212,7 @@ with sync_playwright() as p:
     ok(p3.evaluate('window.isSecureContext'), 'funciona abriendo index.html sin servidor')
     ok('copia' not in p3.inner_text('#app').lower(), 'sin la opción, el inicio no habla de copias')
     p3.click('#b-bloquear'); p3.wait_for_selector('.teclado'); pin(p3, PIN_C); p3.wait_for_selector('.tabs')
-    ok(p3.query_selector('[data-t=copias]') is None, 'sin la opción, no hay pestaña Copias')
+    ok(p3.query_selector('[data-t=copias]') is None and p3.query_selector('[data-t=cierre]') is None, 'sin las opciones, no hay pestañas Copias ni Cerrar el día')
     p3.click('[data-t=ajustes]'); p3.wait_for_selector('#aj-pa')
     ok(p3.query_selector('#aj-pc') and not p3.query_selector('#aj-borrar') and not p3.query_selector('#aj-pers'), 'Configuración solo tiene el cambio de PIN')
 
