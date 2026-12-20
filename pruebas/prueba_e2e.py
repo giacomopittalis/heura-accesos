@@ -37,7 +37,6 @@ bajas = [r for r in DATOS if r[I['ESTADO']] == 'Baja' and r[I['TIPO']] == 'Pacie
 R26 = list(csv.reader(io.StringIO(open(os.path.join(REPO, 'usuarios_sinteticos_formato_2026.csv'), encoding='utf-8').read()), delimiter=';'))
 J = {c: i for i, c in enumerate(R26[0])}
 TUTORES = {r[J['ID contacto']]: r[J['Nº de documento']] for r in R26[1:] if len(r) > J['Tipo'] and r[J['Documento del tutor']]}
-HISTORIAS = {r[J['ID contacto']]: r[J['Nº']] for r in R26[1:] if len(r) > J['Tipo']}
 
 def fila(**kw):
     r = dict.fromkeys(CABS[:-1], '')
@@ -105,14 +104,13 @@ with sync_playwright() as p:
             ok(page.evaluate("Estado.personas.find(p => p.id === '31860729').voluntario"), 'formato 2026: TIPO recolocado en la fila con «;» en Notas')
             mal = page.evaluate(f"(() => {{ const e = {json.dumps(TUTORES)}; return Object.entries(e).filter(([id, d]) => Estado.personas.find(p => p.id === id).documento !== d); }})()")
             ok(len(TUTORES) == 3 and not mal, f'formato 2026: «Nº de documento» no se confunde con «Documento del tutor» {mal}')
-            mal = page.evaluate(f"(() => {{ const e = {json.dumps(HISTORIAS)}; return Object.entries(e).filter(([id, h]) => Estado.personas.find(p => p.id === id).historia !== h); }})()")
-            i0, h0 = next(iter(HISTORIAS.items()))
-            ok(not mal and f'(Nº {h0})' in page.evaluate(f"Datos.etiqueta('{i0}')"), f'formato 2026: guarda el Nº de historia y lo muestra {mal[:2]}')
+            i0 = next(iter(TUTORES))
+            ok(page.evaluate(f"!('historia' in Estado.personas.find(p => p.id === '{i0}'))"), 'no se guarda el Nº de historia (minimización)')
             with page.expect_download() as d: page.evaluate(f"Util.descargar('x.csv', Fichajes.csv([{{personaId: '{i0}', servicio: 'MERIENDA', dia: '2026-01-01', fechaHora: '2026-01-01T10:00:00.000Z'}}]))")
             l = open(d.value.path(), encoding='utf-8-sig').read().splitlines()
             ap = page.evaluate(f"Estado.personas.find(p => p.id === '{i0}').apellidos")
-            ok(l[0].startswith('N_HISTORIA;APELLIDOS;ID_PERSONA') and l[0].endswith(';ENLACE_FICHA') and l[1].startswith(f'{h0};{ap};{i0};')
-               and l[1].endswith(f';https://app.clinic-cloud.com/contacto-ficha.php?ficha={i0}'), 'el CSV lleva Nº de historia, apellidos y enlace a la ficha')
+            ok(l[0].startswith('APELLIDOS;ID_PERSONA') and l[0].endswith(';ENLACE_FICHA') and l[1].startswith(f'{ap};{i0};')
+               and l[1].endswith(f';https://app.clinic-cloud.com/contacto-ficha.php?ficha={i0}'), 'el CSV lleva apellidos y enlace a la ficha')
     page.click('#b-salir'); page.wait_for_selector('.btn-servicio')
 
     print('3. Búsqueda (mínimo 5 letras)')
