@@ -151,7 +151,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.7.1';
+const VERSION_APP = '1.8.0';
 
 /* Opciones de funcionamiento */
 const OPCIONES = {
@@ -172,6 +172,12 @@ const OPCIONES = {
   // Servicios que se ofrecen. DUCHA está quitada de momento; para volver a ofrecerla: ['MERIENDA', 'DUCHA'].
   // Los registros de ducha ya hechos se conservan y se siguen viendo en Registros.
   SERVICIOS: ['MERIENDA'],
+  // Permitir registrar a la misma persona dos veces el mismo día y servicio. Desactivado: solo se avisa
+  // y no se ofrece el botón. Para recuperar «Sí, regístrala otra vez», poner true.
+  PERMITIR_REPETIR: false,
+  // Mostrar en la puerta que la ficha está de Baja (aviso, etiqueta y confirmación naranja). Desactivado:
+  // la marca «revisar estado» se sigue guardando y se ve en Coordinación → Registros.
+  AVISO_BAJA_PUERTA: false,
 };
 // Solo para la prueba automática: activa las copias y el cierre del día en ese navegador.
 try { if (localStorage.getItem('heura_copias') === '1') OPCIONES.COPIAS = OPCIONES.CIERRE = true; } catch { /* sin almacenamiento */ }
@@ -256,6 +262,8 @@ const TEXTOS = {
     ficha_registrar: 'Registrar entrada en {s}',
     ficha_registrar_otra: 'Sí, registrar otra vez',
     ficha_ya_fichado: 'Ya se registró hoy en {s} a las {h}. ¿Registrar otra vez?',
+    ficha_ya_fichado_no: 'Ya se registró hoy en {s} a las {h}. No se puede registrar dos veces el mismo día.',
+    ficha_ya_fichado_dia_no: 'Ya se registró el {d} en {s} a las {h}. No se puede registrar dos veces el mismo día.',
     ficha_baja: 'La ficha está de Baja. Se registra igualmente y se marca para revisar.',
     ficha_temporal: 'Registro temporal, pendiente de alta en ClinicCloud.',
     ok_registrado: 'Registrado',
@@ -486,6 +494,8 @@ const TEXTOS = {
     ficha_registrar: 'Registra l’entrada a {s}',
     ficha_registrar_otra: 'Sí, registra-la una altra vegada',
     ficha_ya_fichado: 'Ja s’ha registrat avui a {s} a les {h}. La tornes a registrar?',
+    ficha_ya_fichado_no: 'Ja s’ha registrat avui a {s} a les {h}. No es pot registrar dues vegades el mateix dia.',
+    ficha_ya_fichado_dia_no: 'Ja s’ha registrat el {d} a {s} a les {h}. No es pot registrar dues vegades el mateix dia.',
     ficha_baja: 'La fitxa és de Baixa. Es registra igualment i es marca per revisar.',
     ficha_temporal: 'Registre temporal, pendent d’alta a ClinicCloud.',
     ok_registrado: 'Registrat',
@@ -1567,10 +1577,11 @@ const UI = {
   // Confirmación de fichaje durante 2 s con "Deshacer". Resuelve true si se deshizo.
   confirmacionFichaje(f, entrada) {
     const div = $('#confirmacion');
-    const aviso = f.revisarEstado || f.repetidoConfirmado;
+    const baja = f.revisarEstado && OPCIONES.AVISO_BAJA_PUERTA;
+    const aviso = baja || f.repetidoConfirmado;
     div.className = aviso ? 'aviso' : 'ok';
     div.innerHTML = `<div class="conf-icono">${aviso ? '!' : '✓'}</div>
-      <div class="conf-titulo">${esc(f.revisarEstado ? T('ok_revisar') : T('ok_registrado'))}</div>
+      <div class="conf-titulo">${esc(baja ? T('ok_revisar') : T('ok_registrado'))}</div>
       <div class="conf-detalle">${esc(entrada.nombre)}<br>${esc(T('servicio_' + f.servicio))} · ${esc((f.registradoEn ? Util.isoADMY(f.dia) + ' ' : '') + Util.hora(f.fechaHora))}</div>
       ${f.repetidoConfirmado ? `<div class="conf-detalle">${esc(T('ok_repetido'))}</div>` : ''}
       <button class="btn" id="b-deshacer">${esc(T('ok_deshacer'))}</button>`;
@@ -1770,7 +1781,7 @@ const Pantallas = {
           return `<li class="${f.id === nuevoId ? 'nuevo' : ''}"><span class="h">${esc(Util.hora(f.fechaHora))}</span>
             <span>${esc(Estado.nombres.get(f.personaId) || f.personaId)}
             ${tmp ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : ''}
-            ${f.revisarEstado ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : ''}
+            ${f.revisarEstado && OPCIONES.AVISO_BAJA_PUERTA ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : ''}
             ${f.repetidoConfirmado ? `<span class="tag av">${esc(T('aviso_repetido'))}</span>` : ''}</span></li>`;
         }).join('')}</ol>` : `<p class="vacio">${esc(T(pasado ? 'hoy_vacio_dia' : 'hoy_vacio'))}</p>`}`;
     };
@@ -1792,17 +1803,20 @@ const Pantallas = {
     };
     const mostrarFicha = entrada => {
       const previo = Fichajes.ultimoHoy(entrada.id, s);
-      const baja = entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado);
+      const baja = OPCIONES.AVISO_BAJA_PUERTA && entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado);
+      const bloqueado = previo && !OPCIONES.PERMITIR_REPETIR;
+      const sufijo = bloqueado ? '_no' : '';
       zona.innerHTML = `<div class="ficha">
         <div class="nombre">${esc(entrada.nombre)}</div>
         <div class="res-detalle">${Pantallas.htmlDetalle(entrada)}</div>
         ${entrada.tipo === 'temporal' ? `<div class="caja info">${esc(T('ficha_temporal'))}</div>` : ''}
         ${baja ? `<div class="caja aviso">${esc(T('ficha_baja'))}</div>` : ''}
-        ${previo ? `<div class="caja aviso"><strong>${esc(pasado ? T('ficha_ya_fichado_dia', { d: Util.isoADMY(dia), s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }) : T('ficha_ya_fichado', { s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }))}</strong></div>` : ''}
-        <button class="btn grande primario ${previo ? 'aviso' : ''}" id="b-registrar">${esc(previo ? T('ficha_registrar_otra') : T('ficha_registrar', { s: T('servicio_' + s) }))}</button>
-        <button class="btn grande" id="b-cancelar">${esc(T('cancelar'))}</button></div>`;
-      $('#b-registrar').focus();
+        ${previo ? `<div class="caja aviso"><strong>${esc(pasado ? T('ficha_ya_fichado_dia' + sufijo, { d: Util.isoADMY(dia), s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }) : T('ficha_ya_fichado' + sufijo, { s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }))}</strong></div>` : ''}
+        ${bloqueado ? '' : `<button class="btn grande primario ${previo ? 'aviso' : ''}" id="b-registrar">${esc(previo ? T('ficha_registrar_otra') : T('ficha_registrar', { s: T('servicio_' + s) }))}</button>`}
+        <button class="btn grande ${bloqueado ? 'primario' : ''}" id="b-cancelar">${esc(T('cancelar'))}</button></div>`;
       $('#b-cancelar').addEventListener('click', () => { pintarResultados(); q.focus(); });
+      if (bloqueado) { $('#b-cancelar').focus(); return; }
+      $('#b-registrar').focus();
       $('#b-registrar').addEventListener('click', () => UI.conError(async () => {
         $('#b-registrar').disabled = true;
         const f = await Fichajes.registrar(entrada, !!previo);
@@ -1838,7 +1852,7 @@ const Pantallas = {
     ];
     return esc(partes.join(' · ')) +
       (e.tipo === 'temporal' ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : '') +
-      (e.tipo === 'persona' && Util.esBaja(it.estado) ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '') +
+      (OPCIONES.AVISO_BAJA_PUERTA && e.tipo === 'persona' && Util.esBaja(it.estado) ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : '') +
       (it.voluntario ? `<span class="tag gris">${esc(T('etiqueta_voluntario'))}</span>` : '');
   },
   htmlPersona(e) {

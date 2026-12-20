@@ -36,6 +36,10 @@
 - Hecho: v1.7.0 y v1.7.1 (versión visible también en la pantalla del PIN). Selector de fecha en la barra de registro (al lado de Bloqueja): por defecto hoy; se puede
   elegir un día pasado (nunca futuro). El registro toma ese día con la hora actual y guarda `registradoEn`
   (columna APUNTADO_EN del CSV y etiqueta «Apuntat el…» en Registres). Al bloquear vuelve a hoy.
+- Hecho: v1.8.0. **Cambia el encargo original:** ya no se puede registrar dos veces a la misma persona el mismo
+  día y servicio (solo avisa; `OPCIONES.PERMITIR_REPETIR = false`) y la puerta ya no muestra que la ficha es de
+  Baja (`OPCIONES.AVISO_BAJA_PUERTA = false`; la marca «revisar estado» se guarda y se ve en Registres).
+  Guía rápida para el equipo en catalán: `C:\ONG_PROJECT\heura\Guia-rapida-Heura-Accessos.pdf` (2 páginas).
 - Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
   nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad
