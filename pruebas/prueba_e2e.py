@@ -211,6 +211,7 @@ with sync_playwright() as p:
     p3.goto('file://' + os.path.join(REPO, 'index.html')); configurar(p3)
     ok(p3.evaluate('window.isSecureContext'), 'funciona abriendo index.html sin servidor')
     ok('copia' not in p3.inner_text('#app').lower(), 'sin la opción, el inicio no habla de copias')
+    ok(p3.query_selector('.btn-servicio.DUCHA') is None and p3.query_selector('.btn-servicio.MERIENDA'), 'de momento solo se ofrece ACOGIDA (sin DUCHA)')
     p3.click('#b-bloquear'); p3.wait_for_selector('.teclado'); pin(p3, PIN_C); p3.wait_for_selector('.tabs')
     ok(p3.query_selector('[data-t=copias]') is None and p3.query_selector('[data-t=cierre]') is None, 'sin las opciones, no hay pestañas Copias ni Cerrar el día')
     p3.click('[data-t=ajustes]'); p3.wait_for_selector('#aj-pa')

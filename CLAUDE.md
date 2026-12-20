@@ -31,6 +31,8 @@
   También se oculta la pestaña Tanca el dia y el aviso de días sin cerrar (`OPCIONES.CIERRE = false`): basta con
   Registres y su botón Exporta; los registros se pueden corregir siempre (queda historial).
   El código se conserva. La prueba activa copias y cierre con `localStorage.heura_copias = '1'`.
+  **DUCHA quitada de momento** (`OPCIONES.SERVICIOS = ['MERIENDA']`); los registros de ducha antiguos se conservan
+  y siguen saliendo en Registres. La prueba automática ya no prueba DUCHA.
 - Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
   nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad

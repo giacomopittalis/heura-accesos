@@ -167,6 +167,9 @@ const OPCIONES = {
   // Pestaña «Cerrar el día» (bloquea los registros del día) y aviso de días sin cerrar en el inicio.
   // Desactivado: basta con la pestaña Registros y su botón Exportar. Para recuperarlo, poner true.
   CIERRE: false,
+  // Servicios que se ofrecen. DUCHA está quitada de momento; para volver a ofrecerla: ['MERIENDA', 'DUCHA'].
+  // Los registros de ducha ya hechos se conservan y se siguen viendo en Registros.
+  SERVICIOS: ['MERIENDA'],
 };
 // Solo para la prueba automática: activa las copias y el cierre del día en ese navegador.
 try { if (localStorage.getItem('heura_copias') === '1') OPCIONES.COPIAS = OPCIONES.CIERRE = true; } catch { /* sin almacenamiento */ }
@@ -1664,7 +1667,7 @@ const Pantallas = {
       ${OPCIONES.PEDIR_VOLUNTARIO ? `<h2>${esc(T('inicio_voluntario'))}</h2>
       <div id="vol-zona"></div>` : ''}
       <h2>${esc(T('inicio_servicio'))}</h2>
-      <div class="servicios">${['MERIENDA', 'DUCHA'].map(x =>
+      <div class="servicios">${OPCIONES.SERVICIOS.map(x =>
         `<button class="btn-servicio ${x} ${x === s ? 'activo' : ''}" data-s="${x}">${esc(T('servicio_' + x))}</button>`).join('')}</div>
       <p class="pie-aviso">${esc(T('aviso_borrado_chrome'))}</p>`);
     const volZona = $('#vol-zona');
@@ -1983,7 +1986,7 @@ const Secciones = {
         <div><label for="f-hasta">${esc(T('fich_hasta'))}</label><input type="date" id="f-hasta" value="${esc(fl.hasta)}"></div>
         <div><label for="f-serv">${esc(T('fich_servicio'))}</label><select id="f-serv">
           <option value="">${esc(T('fich_todos'))}</option>
-          ${['MERIENDA', 'DUCHA'].map(s => `<option value="${s}" ${fl.servicio === s ? 'selected' : ''}>${esc(T('servicio_' + s))}</option>`).join('')}</select></div>
+          ${OPCIONES.SERVICIOS.map(s => `<option value="${s}" ${fl.servicio === s ? 'selected' : ''}>${esc(T('servicio_' + s))}</option>`).join('')}</select></div>
         <div><label for="f-pers">${esc(T('fich_persona'))}</label><input type="search" id="f-pers" autocomplete="off" value="${esc(fl.persona)}"></div>
       </div>
       <div class="fila"><label class="check" style="margin:0"><input type="checkbox" id="f-anul" ${fl.anulados ? 'checked' : ''}> ${esc(T('fich_anulados'))}</label>
@@ -2008,20 +2011,26 @@ const Secciones = {
       const lista = filtrar();
       const res = $('#f-res', cont);
       if (!lista.length) { res.innerHTML = `<p class="vacio">${esc(T('fich_ninguno'))}</p>`; return; }
+      // Columnas: los servicios ofrecidos y los que aparezcan en los registros (p. ej. duchas antiguas)
+      const servs = [...new Set([...OPCIONES.SERVICIOS, ...lista.filter(f => !f.anulado).map(f => f.servicio)])];
+      const cero = () => Object.fromEntries(servs.map(x => [x, 0]));
       const totales = new Map();
       for (const f of lista) {
         if (f.anulado) continue;
-        const t = totales.get(f.dia) || { MERIENDA: 0, DUCHA: 0 };
+        const t = totales.get(f.dia) || cero();
         t[f.servicio]++;
         totales.set(f.dia, t);
       }
       const dias = [...totales.keys()].sort().reverse();
-      const sum = dias.reduce((a, d) => ({ MERIENDA: a.MERIENDA + totales.get(d).MERIENDA, DUCHA: a.DUCHA + totales.get(d).DUCHA }), { MERIENDA: 0, DUCHA: 0 });
+      const sum = cero();
+      for (const d of dias) for (const x of servs) sum[x] += totales.get(d)[x];
+      const total = t => servs.reduce((a, x) => a + t[x], 0);
+      const celdas = t => servs.map(x => `<td class="num">${t[x]}</td>`).join('');
       const MAX = 300;
       res.innerHTML = `<h2>${esc(T('fich_totales'))}</h2><div class="tabla-scroll"><table>
-          <tr><th>${esc(T('fich_dia'))}</th><th class="num">${esc(T('servicio_MERIENDA'))}</th><th class="num">${esc(T('servicio_DUCHA'))}</th><th class="num">${esc(T('fich_total'))}</th></tr>
-          ${dias.map(d => { const t = totales.get(d); return `<tr><td>${esc(Util.isoADMY(d))}</td><td class="num">${t.MERIENDA}</td><td class="num">${t.DUCHA}</td><td class="num"><strong>${t.MERIENDA + t.DUCHA}</strong></td></tr>`; }).join('')}
-          <tr><th>${esc(T('fich_total'))}</th><th class="num">${sum.MERIENDA}</th><th class="num">${sum.DUCHA}</th><th class="num">${sum.MERIENDA + sum.DUCHA}</th></tr>
+          <tr><th>${esc(T('fich_dia'))}</th>${servs.map(x => `<th class="num">${esc(T('servicio_' + x))}</th>`).join('')}<th class="num">${esc(T('fich_total'))}</th></tr>
+          ${dias.map(d => { const t = totales.get(d); return `<tr><td>${esc(Util.isoADMY(d))}</td>${celdas(t)}<td class="num"><strong>${total(t)}</strong></td></tr>`; }).join('')}
+          <tr><th>${esc(T('fich_total'))}</th>${servs.map(x => `<th class="num">${sum[x]}</th>`).join('')}<th class="num">${total(sum)}</th></tr>
         </table></div>
         <h2>${esc(T('fich_lista', { n: lista.length }))}</h2>
         ${lista.length > MAX ? `<p class="suave">${esc(T('fich_mostrando', { n: MAX }))}</p>` : ''}
@@ -2074,7 +2083,7 @@ const Secciones = {
       titulo: T('fich_corregir_titulo'),
       cuerpo: `<p>${esc(Util.fechaHora(f.fechaHora))}</p><p id="c-pers">${esc(T('fich_persona_actual', { p: Datos.etiqueta(f.personaId) }))}</p>
         <label>${esc(T('col_servicio'))}</label>
-        <div class="segmentado" id="c-serv">${['MERIENDA', 'DUCHA'].map(s => `<button class="btn ${s === servicio ? 'activo' : ''}" data-s="${s}">${esc(T('servicio_' + s))}</button>`).join('')}</div>
+        <div class="segmentado" id="c-serv">${[...new Set([...OPCIONES.SERVICIOS, servicio])].map(s => `<button class="btn ${s === servicio ? 'activo' : ''}" data-s="${s}">${esc(T('servicio_' + s))}</button>`).join('')}</div>
         <label for="c-q">${esc(T('fich_corregir_persona'))}</label><input type="search" id="c-q" autocomplete="off" spellcheck="false">
         <div class="resultados" id="c-res"></div>`,
       botones: [{ texto: T('cancelar'), valor: false }, { texto: T('guardar'), clase: 'primario', valor: true }],
