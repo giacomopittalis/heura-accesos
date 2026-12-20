@@ -40,6 +40,10 @@
   día y servicio (solo avisa; `OPCIONES.PERMITIR_REPETIR = false`) y la puerta ya no muestra que la ficha es de
   Baja (`OPCIONES.AVISO_BAJA_PUERTA = false`; la marca «revisar estado» se guarda y se ve en Registres).
   Guía rápida para el equipo en catalán: `C:\ONG_PROJECT\heura\Guia-rapida-Heura-Accessos.pdf` (2 páginas).
+- Hecho: v1.9.0. Se guarda el **Nº de historia** (columna «Nº» del export; es el que se busca en ClinicCloud y
+  **no es único**: pacientes y «Otros» se numeran aparte y hay fichas duplicadas). La clave interna sigue siendo
+  el `ID contacto` (único; es el `?ficha=` de la URL de ClinicCloud). En Registres el nombre enlaza a la ficha
+  (`OPCIONES.URL_FICHA`) y el CSV lleva `N_HISTORIA`, `APELLIDOS` y `ENLACE_FICHA` (contiene datos personales).
 - Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
   nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad

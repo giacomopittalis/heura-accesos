@@ -51,6 +51,7 @@ input[type=text], input[type=password], input[type=search], input[type=date], se
   border-radius: 12px; background: #fff; color: inherit; }
 textarea { min-height: 90px; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primario); }
+a.enlace-ficha { color: var(--primario); font-weight: 600; text-decoration: underline; }
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--radio); color: #fff; margin-bottom: 12px; }
 .barra .servicio { font-size: 1.7rem; font-weight: 800; flex: 1; }
 .barra .quien { opacity: .9; }
@@ -151,7 +152,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.8.0';
+const VERSION_APP = '1.9.0';
 
 /* Opciones de funcionamiento */
 const OPCIONES = {
@@ -178,6 +179,9 @@ const OPCIONES = {
   // Mostrar en la puerta que la ficha está de Baja (aviso, etiqueta y confirmación naranja). Desactivado:
   // la marca «revisar estado» se sigue guardando y se ve en Coordinación → Registros.
   AVISO_BAJA_PUERTA: false,
+  // Dirección de la ficha de una persona en ClinicCloud (se le añade el ID contacto).
+  // Solo es un enlace: la app nunca se conecta a ClinicCloud.
+  URL_FICHA: 'https://app.clinic-cloud.com/contacto-ficha.php?ficha=',
 };
 // Solo para la prueba automática: activa las copias y el cierre del día en ese navegador.
 try { if (localStorage.getItem('heura_copias') === '1') OPCIONES.COPIAS = OPCIONES.CIERRE = true; } catch { /* sin almacenamiento */ }
@@ -324,7 +328,7 @@ const TEXTOS = {
     imp_voluntarios: 'Voluntarios (TIPO «Otros»): {n}',
     imp_voluntarios_motivo: 'Voluntarios (MOTIVO con «volunt»): {n}',
     imp_tipo_desconocido: 'Con TIPO vacío o desconocido (se tratan como usuarios): {n}',
-    imp_minimizacion: 'Solo se guardan el ID, estado, nombre, apellidos, sexo, fecha de nacimiento, documento y tipo. El resto de columnas (teléfonos, email, domicilio, notas…) se ignoran.',
+    imp_minimizacion: 'Solo se guardan el ID, el nº de historia, estado, nombre, apellidos, sexo, fecha de nacimiento, documento y tipo. El resto de columnas (teléfonos, email, domicilio, notas…) se ignoran.',
     imp_errores: 'Filas con errores (no se importan): {n}',
     imp_codificacion: 'Codificación detectada: {c}',
     imp_sustituira: 'Se sustituirá la lista actual ({n} personas). Los fichajes no se tocan.',
@@ -367,7 +371,7 @@ const TEXTOS = {
     fich_persona_actual: 'Persona: {p}',
     fich_persona_nueva: 'Nueva persona: {p}',
     fich_cambios: 'Cambios: {c}',
-    persona_desconocida: 'ID {id} (sin datos)',
+    persona_desconocida: 'ID {id} (sin datos)', etiqueta_historia: 'Nº {h}',
     cambio_servicio: 'servicio {a} → {b}',
     cambio_persona: 'persona {a} → {b}',
     cambio_anulado: 'anulado',
@@ -377,6 +381,7 @@ const TEXTOS = {
     tmp_exportar: 'Exportar a CSV para ClinicCloud',
     tmp_creado: 'Creado el {f} por {v}', tmp_fichajes: 'Fichajes: {n}',
     tmp_fusionados: 'Ya fusionados con su ficha definitiva: {n}',
+    fich_aviso_export: 'El CSV lleva los apellidos, el nº de historia y el enlace a la ficha de ClinicCloud: guárdalo con cuidado y bórralo cuando ya no haga falta.',
     tmp_aviso_export: 'Este fichero contiene datos personales completos. Guárdalo con cuidado y bórralo después de dar de alta a las personas.',
 
     copia_ultima: 'Última copia: {f}', copia_nunca: 'nunca',
@@ -556,7 +561,7 @@ const TEXTOS = {
     imp_voluntarios: 'Voluntaris (TIPUS «Otros»): {n}',
     imp_voluntarios_motivo: 'Voluntaris (MOTIU amb «volunt»): {n}',
     imp_tipo_desconocido: 'Amb TIPUS buit o desconegut (es tracten com a usuaris): {n}',
-    imp_minimizacion: 'Només es desen l’ID, l’estat, el nom, els cognoms, el sexe, la data de naixement, el document i el tipus. La resta de columnes (telèfons, correu, domicili, notes…) s’ignoren.',
+    imp_minimizacion: 'Només es desen l’ID, el nº d’història, l’estat, el nom, els cognoms, el sexe, la data de naixement, el document i el tipus. La resta de columnes (telèfons, correu, domicili, notes…) s’ignoren.',
     imp_errores: 'Files amb errors (no s’importen): {n}',
     imp_codificacion: 'Codificació detectada: {c}',
     imp_sustituira: 'Se substituirà la llista actual ({n} persones). Els registres no es toquen.',
@@ -599,7 +604,7 @@ const TEXTOS = {
     fich_persona_actual: 'Persona: {p}',
     fich_persona_nueva: 'Persona nova: {p}',
     fich_cambios: 'Canvis: {c}',
-    persona_desconocida: 'ID {id} (sense dades)',
+    persona_desconocida: 'ID {id} (sense dades)', etiqueta_historia: 'Nº {h}',
     cambio_servicio: 'servei {a} → {b}',
     cambio_persona: 'persona {a} → {b}',
     cambio_anulado: 'anul·lat',
@@ -609,6 +614,7 @@ const TEXTOS = {
     tmp_exportar: 'Exporta a CSV per a ClinicCloud',
     tmp_creado: 'Creat el {f} per {v}', tmp_fichajes: 'Registres: {n}',
     tmp_fusionados: 'Ja fusionats amb la seva fitxa definitiva: {n}',
+    fich_aviso_export: 'El CSV porta els cognoms, el nº d’història i l’enllaç a la fitxa de ClinicCloud: desa’l amb cura i esborra’l quan ja no calgui.',
     tmp_aviso_export: 'Aquest fitxer conté dades personals completes. Desa’l amb cura i esborra’l després de donar d’alta les persones.',
 
     copia_ultima: 'Última còpia: {f}', copia_nunca: 'mai',
@@ -1116,10 +1122,21 @@ const Datos = {
     Estado.nombres = new Map();
     for (const t of Estado.temporales) Estado.nombres.set(t.id, `${t.nombre} ${t.apellidos}`.trim());
     for (const p of Estado.personas) Estado.nombres.set(p.id, `${p.nombre} ${p.apellidos}`.trim());
+    Estado.historias = new Map(Estado.personas.filter(p => p.historia).map(p => [p.id, p.historia]));
+    Estado.porId = new Map([...Estado.temporales, ...Estado.personas].map(p => [p.id, p]));
+  },
+  // Enlace a la ficha de ClinicCloud ('' para los temporales TMP, que aún no tienen ficha)
+  urlFicha(id) {
+    return id && !String(id).startsWith('TMP-') && /^\d+$/.test(String(id)) ? OPCIONES.URL_FICHA + encodeURIComponent(id) : '';
+  },
+  // Nombre con su Nº de historia, enlazado a la ficha de ClinicCloud si la tiene (HTML ya escapado)
+  htmlEtiqueta(id) {
+    const url = Datos.urlFicha(id), txt = esc(Datos.etiqueta(id));
+    return url ? `<a class="enlace-ficha" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${txt}</a>` : txt;
   },
   etiqueta(id) {
-    const n = Estado.nombres.get(id);
-    return n ? `${n} (${id})` : T('persona_desconocida', { id });
+    const n = Estado.nombres.get(id), h = Estado.historias && Estado.historias.get(id);
+    return n ? `${n} (${h ? T('etiqueta_historia', { h }) : id})` : T('persona_desconocida', { id });
   },
   guardarConfig() { return repo().guardarConfig(Estado.config); },
   // Voluntario/a que se anota en los registros (vacío si la app no lo pide)
@@ -1252,10 +1269,10 @@ const Fichajes = {
     return lista.length;
   },
   csv(lista) {
-    const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO', 'CERRADO', 'APUNTADO_EN'];
-    const filas = lista.slice().sort((a, b) => a.fechaHora.localeCompare(b.fechaHora)).map(f => [f.personaId, f.idOriginal || '', T('servicio_' + f.servicio),
+    const cab = ['N_HISTORIA', 'APELLIDOS', 'ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO', 'CERRADO', 'APUNTADO_EN', 'ENLACE_FICHA'];
+    const filas = lista.slice().sort((a, b) => a.fechaHora.localeCompare(b.fechaHora)).map(f => [(Estado.historias && Estado.historias.get(f.personaId)) || '', (Estado.porId && Estado.porId.get(f.personaId) || {}).apellidos || '', f.personaId, f.idOriginal || '', T('servicio_' + f.servicio),
       Util.isoADMY(f.dia), Util.hora(f.fechaHora), f.voluntarioId || '', f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '',
-      f.anulado ? 'SI' : '', f.consolidado ? 'SI' : '', f.registradoEn ? Util.fechaHora(f.registradoEn) : '']);
+      f.anulado ? 'SI' : '', f.consolidado ? 'SI' : '', f.registradoEn ? Util.fechaHora(f.registradoEn) : '', Datos.urlFicha(f.personaId)]);
     return Util.generarCSV(cab, filas);
   },
   async anular(f, motivo = '') {
@@ -1326,6 +1343,8 @@ const Importador = {
     sexo: { nombres: ['sexo'], etiqueta: 'SEXO', obligatoria: false },
     tipo: { nombres: ['tipo'], etiqueta: 'TIPO', obligatoria: false },
     motivo: { nombres: ['motivo'], etiqueta: 'MOTIVO', obligatoria: false },
+    // «Nº» del export de ClinicCloud = nº de historia: el número que se ve y se busca en ClinicCloud
+    historia: { nombres: ['n', 'no', 'n historia', 'no historia', 'n de historia', 'numero de historia', 'historia'], etiqueta: 'Nº', obligatoria: false },
   },
   // TIPO de ClinicCloud → ¿es voluntario/a?
   TIPOS: new Map([['paciente', false], ['cliente', false], ['otros', true]]),
@@ -1372,7 +1391,7 @@ const Importador = {
       vistos.add(id);
       estados.set(estado || '—', (estados.get(estado || '—') || 0) + 1);
       personas.push({
-        id, estado, nombre: v('nombre'), apellidos: v('apellidos'),
+        id, historia: idx.historia >= 0 ? v('historia') : '', estado, nombre: v('nombre'), apellidos: v('apellidos'),
         sexo: idx.sexo >= 0 ? v('sexo') : '', fechaNac, documento: v('dni'), archivada: false, voluntario,
       });
     }
@@ -1385,7 +1404,7 @@ const Importador = {
     const conFichajes = new Set(Estado.fichajes.map(f => f.personaId));
     const archivadas = Estado.personas
       .filter(p => !ids.has(p.id) && conFichajes.has(p.id))
-      .map(p => ({ id: p.id, nombre: p.nombre, apellidos: p.apellidos, estado: '', sexo: '', fechaNac: null, documento: '', archivada: true }));
+      .map(p => ({ id: p.id, historia: p.historia || '', nombre: p.nombre, apellidos: p.apellidos, estado: '', sexo: '', fechaNac: null, documento: '', archivada: true }));
     const anteriores = new Set(Estado.personas.filter(p => !p.archivada).map(p => p.id));
     const lista = [...nuevas, ...archivadas];
     await repo().personas.sustituirMaestra(lista);
@@ -2033,6 +2052,7 @@ const Secciones = {
       </div>
       <div class="fila"><label class="check" style="margin:0"><input type="checkbox" id="f-anul" ${fl.anulados ? 'checked' : ''}> ${esc(T('fich_anulados'))}</label>
         <button class="btn primario" id="f-exp">${esc(T('fich_exportar'))}</button></div>
+      <p class="suave pequeno">${esc(T('fich_aviso_export'))}</p>
       <div id="f-res"></div>`;
     const leer = () => {
       fl.desde = $('#f-desde', cont).value; fl.hasta = $('#f-hasta', cont).value;
@@ -2080,7 +2100,7 @@ const Secciones = {
           <tr><th>${esc(T('col_fecha'))}</th><th>${esc(T('col_hora'))}</th><th>${esc(T('col_servicio'))}</th><th>${esc(T('col_persona'))}</th><th>${esc(T('col_voluntario'))}</th><th>${esc(T('col_avisos'))}</th><th></th></tr>
           ${lista.slice(0, MAX).map((f, i) => `<tr class="${f.anulado ? 'anulado' : ''}">
             <td>${esc(Util.isoADMY(f.dia))}</td><td>${esc(Util.hora(f.fechaHora))}</td><td>${esc(T('servicio_' + f.servicio))}</td>
-            <td>${esc(Datos.etiqueta(f.personaId))}</td><td>${esc(f.voluntario)}</td>
+            <td>${Datos.htmlEtiqueta(f.personaId)}</td><td>${esc(f.voluntario)}</td>
             <td>${Secciones.htmlAvisos(f)}</td>
             <td>${f.anulado || f.consolidado ? '' : `<div class="fila" style="margin:0;gap:6px">
               <button class="btn mini" data-c="${i}">${esc(T('fich_corregir'))}</button>

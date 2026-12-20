@@ -1,7 +1,7 @@
 // Service worker de Heura Accesos: guarda los ficheros de la app para que funcione sin conexión.
 // No guarda datos personales: esos están cifrados en IndexedDB.
 // IMPORTANTE: al publicar cambios en index.html, sube el número de VERSION para que las tablets se actualicen.
-const VERSION = 'heura-accesos-v1.8.0';
+const VERSION = 'heura-accesos-v1.9.0';
 const FICHEROS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
