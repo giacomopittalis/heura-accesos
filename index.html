@@ -149,7 +149,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.5.1';
+const VERSION_APP = '1.6.0';
 
 /* Opciones de funcionamiento */
 const OPCIONES = {
@@ -158,7 +158,15 @@ const OPCIONES = {
   PEDIR_VOLUNTARIO: false,
   // Letras (sin contar espacios) que hay que escribir para que aparezcan sugerencias en la puerta.
   MIN_CARACTERES_BUSQUEDA: 5,
+  // Copias de seguridad cifradas (pestaña, aviso de 7 días y botón del cierre). Desactivado:
+  // no se usaban y confundían. El código se conserva; para recuperarlo basta con poner true.
+  COPIAS: false,
+  // Configuración completa (almacenamiento persistente, resumen de datos y «Borrar todos los datos»).
+  // Desactivado: en Configuración solo queda el cambio de PIN. Para recuperarlo, poner true.
+  AJUSTES_COMPLETOS: false,
 };
+// Solo para la prueba automática: activa las copias en ese navegador.
+try { if (localStorage.getItem('heura_copias') === '1') OPCIONES.COPIAS = true; } catch { /* sin almacenamiento */ }
 
 /* =====================================================================
    TEXTOS — todos los textos de la interfaz, en castellano ("es") y en
@@ -176,6 +184,12 @@ const TEXTOS = {
     conf_titulo: 'Configuración inicial',
     conf_intro: 'Vas a crear dos PIN. El PIN de acceso lo usan los voluntarios para abrir la app. El PIN de coordinación sirve para importar, exportar, consultar el histórico, hacer copias y cambiar ajustes.',
     conf_aviso: 'IMPORTANTE: si se olvidan los PIN, los datos NO se pueden recuperar de ninguna manera. Nadie puede recuperarlos, tampoco quien hizo la app. Apuntadlos en un lugar seguro y haced copias de seguridad a menudo.',
+    conf_intro_sc: 'Vas a crear dos PIN. El PIN de acceso lo usan los voluntarios para abrir la app. El PIN de coordinación sirve para importar, exportar, consultar el histórico y cambiar ajustes.',
+    conf_aviso_sc: 'IMPORTANTE: si se olvidan los PIN, los datos NO se pueden recuperar de ninguna manera. Nadie puede recuperarlos, tampoco quien hizo la app. Apuntadlos en un lugar seguro.',
+    aviso_borrado_chrome_sc: 'Atención: borrar los datos de Chrome o desinstalar la app elimina toda la información guardada en este aparato. Descargad el CSV de cada día al cerrarlo.',
+    cierre_export_intro_sc: 'Descarga el fichero y guárdalo fuera de este aparato, por ejemplo en el pendrive de la asociación.',
+    cierre_csv_sc: 'Registros del día (CSV)',
+    aj_borrar_conf1_sc: '¿Borrar TODOS los datos de este dispositivo? Se pierden para siempre.',
     conf_restaurar_nota: '¿Vienes de otro dispositivo? Crea los PIN y después restaura la copia desde Coordinación → Copias.',
     conf_pin_acceso: 'PIN de acceso (de 6 a 12 dígitos)',
     conf_pin_acceso2: 'Repite el PIN de acceso',
@@ -396,6 +410,12 @@ const TEXTOS = {
     conf_titulo: 'Configuració inicial',
     conf_intro: 'Crearàs dos PIN. El PIN d’accés el fan servir els voluntaris per obrir l’app. El PIN de coordinació serveix per importar, exportar, consultar l’historial, fer còpies i canviar la configuració. Per entrar a coordinació, escriu el PIN de coordinació a la pantalla de bloqueig.',
     conf_aviso: 'IMPORTANT: si s’obliden els PIN, les dades NO es poden recuperar de cap manera. Ningú no les pot recuperar, tampoc qui ha fet l’app. Apunteu-los en un lloc segur i feu còpies de seguretat sovint.',
+    conf_intro_sc: 'Crearàs dos PIN. El PIN d’accés el fan servir els voluntaris per obrir l’app. El PIN de coordinació serveix per importar, exportar, consultar l’historial i canviar la configuració. Per entrar a coordinació, escriu el PIN de coordinació a la pantalla de bloqueig.',
+    conf_aviso_sc: 'IMPORTANT: si s’obliden els PIN, les dades NO es poden recuperar de cap manera. Ningú no les pot recuperar, tampoc qui ha fet l’app. Apunteu-los en un lloc segur.',
+    aviso_borrado_chrome_sc: 'Atenció: esborrar les dades de Chrome o desinstal·lar l’app elimina tota la informació desada en aquest aparell. Descarregueu el CSV de cada dia en tancar-lo.',
+    cierre_export_intro_sc: 'Descarrega el fitxer i desa’l fora d’aquest aparell, per exemple al llapis de memòria de l’associació.',
+    cierre_csv_sc: 'Registres del dia (CSV)',
+    aj_borrar_conf1_sc: 'Vols esborrar TOTES les dades d’aquest dispositiu? Es perden per sempre.',
     conf_restaurar_nota: 'Véns d’un altre dispositiu? Crea els PIN, bloqueja l’app, entra amb el PIN de coordinació i restaura la còpia a Còpies.',
     conf_pin_acceso: 'PIN d’accés (de 6 a 12 dígits)',
     conf_pin_acceso2: 'Repeteix el PIN d’accés',
@@ -610,6 +630,7 @@ let IDIOMA = 'ca';
 try { const l = localStorage.getItem('heura_idioma'); if (l && TEXTOS[l]) IDIOMA = l; } catch { /* sin almacenamiento: catalán */ }
 document.documentElement.lang = IDIOMA;
 function T(clave, p) {
+  if (!OPCIONES.COPIAS && TEXTOS.es[clave + '_sc']) clave += '_sc';  // variante sin copias
   let s = (TEXTOS[IDIOMA] && TEXTOS[IDIOMA][clave]) ?? TEXTOS.es[clave] ?? clave;
   if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (p[k] ?? m));
   return s;
@@ -1567,7 +1588,7 @@ const Pantallas = {
       <div class="caja"><label class="check"><input type="checkbox" id="c5"> ${esc(T('conf_entiendo'))}</label></div>
       <p class="error" id="c-err"></p>
       <button class="btn grande primario" id="c-ok">${esc(T('conf_crear'))}</button>
-      <p class="suave">${esc(T('conf_restaurar_nota'))}</p>
+      ${OPCIONES.COPIAS ? `<p class="suave">${esc(T('conf_restaurar_nota'))}</p>` : ''}
       <p class="pie-aviso">${esc(T('aviso_borrado_chrome'))}</p>`);
     $('#c-ok').addEventListener('click', () => UI.conError(async () => {
       const [a, a2, c, c2] = ['#c1', '#c2', '#c3', '#c4'].map(s => $(s).value);
@@ -1625,7 +1646,7 @@ const Pantallas = {
     Estado.coordinacion = false;
     const ultima = await repo().leerMeta('ultimaCopia');
     const dias = ultima ? Math.floor((Date.now() - new Date(ultima)) / 86400000) : null;
-    const avisoCopia = ultima === undefined || ultima === null ? T('inicio_aviso_copia_nunca')
+    const avisoCopia = !OPCIONES.COPIAS ? '' : ultima === undefined || ultima === null ? T('inicio_aviso_copia_nunca')
       : dias > 7 ? T('inicio_aviso_copia', { d: dias }) : '';
     const s = Estado.config.servicio;
     const sinCerrar = Fichajes.diasSinCerrar();
@@ -1868,7 +1889,8 @@ const Pantallas = {
       if (!pin || !Estado.clave) return;
       Estado.coordinacion = true;
     }
-    const tabs = ['importar', 'fichajes', 'cierre', 'temporales', 'copias', 'ajustes'];
+    const tabs = ['importar', 'fichajes', 'cierre', 'temporales', 'copias', 'ajustes'].filter(t => t !== 'copias' || OPCIONES.COPIAS);
+    if (!tabs.includes(tab)) tab = 'importar';
     UI.mostrar(`<div class="fila" style="justify-content:space-between;margin-top:0">
         <h1 style="margin:0">${esc(T('coord_titulo'))}</h1>
         <button class="btn" id="b-salir">${esc(T('coord_salir'))}</button></div>
@@ -2107,7 +2129,7 @@ const Secciones = {
             : `<div class="caja ok">${esc(T('cierre_cerrado', { f: Util.fechaHora(cerrado.consolidadoEn), v: cerrado.consolidadoPor || '—' }))}</div>
             <div class="caja"><h2 style="margin-top:0">${esc(T('cierre_export_titulo'))}</h2><p>${esc(T('cierre_export_intro'))}</p>
               <div class="fila"><button class="btn grande ${hechos.has('csv') ? '' : 'primario'}" id="ci-csv">${esc(hechos.has('csv') ? T('cierre_descargado') : T('cierre_csv'))}</button>
-              <button class="btn grande ${hechos.has('copia') ? '' : 'primario'}" id="ci-copia">${esc(hechos.has('copia') ? T('cierre_descargado') : T('cierre_copia'))}</button></div></div>`}`
+              ${OPCIONES.COPIAS ? `<button class="btn grande ${hechos.has('copia') ? '' : 'primario'}" id="ci-copia">${esc(hechos.has('copia') ? T('cierre_descargado') : T('cierre_copia'))}</button>` : ''}</div></div>`}`
           : `<p class="vacio">${esc(T('cierre_sin_registros'))}</p>`}`;
       $('#ci-dia', cont).addEventListener('change', e => { if (e.target.value) { dia = e.target.value; hechos.clear(); pintar(); } });
       $$('[data-d]', cont).forEach(b => b.addEventListener('click', () => { dia = b.dataset.d; hechos.clear(); pintar(); }));
@@ -2210,18 +2232,20 @@ const Secciones = {
       estadoPers = (await navigator.storage.persisted()) ? T('aj_concedido') : T('aj_no_concedido');
     }
     const pend = Estado.temporales.filter(t => t.estado === 'pendiente').length;
-    cont.innerHTML = `<h2>${esc(T('aj_persistente'))}</h2><p>${esc(estadoPers)}</p>
-      <button class="btn" id="aj-pers">${esc(T('aj_solicitar'))}</button>
-      <h2>${esc(T('aj_pines'))}</h2>
+    const pines = `<h2>${esc(T('aj_pines'))}</h2>
       <div class="fila"><button class="btn" id="aj-pa">${esc(T('aj_cambiar_acceso'))}</button>
-        <button class="btn" id="aj-pc">${esc(T('aj_cambiar_coord'))}</button></div>
+        <button class="btn" id="aj-pc">${esc(T('aj_cambiar_coord'))}</button></div>`;
+    const version = `<p class="suave">${esc(T('aj_version', { v: VERSION_APP }))}</p>`;
+    cont.innerHTML = !OPCIONES.AJUSTES_COMPLETOS ? pines + version : `<h2>${esc(T('aj_persistente'))}</h2><p>${esc(estadoPers)}</p>
+      <button class="btn" id="aj-pers">${esc(T('aj_solicitar'))}</button>
+      ${pines}
       <h2>${esc(T('aj_datos'))}</h2>
       <p>${esc(T('aj_resumen', { p: Estado.personas.filter(p => !p.archivada).length, t: pend, f: Estado.fichajes.length }))}</p>
-      <p class="suave">${esc(T('aj_version', { v: VERSION_APP }))}</p>
+      ${version}
       <div class="caja aviso">${esc(T('aviso_borrado_chrome'))}</div>
       <div class="caja peligro"><h2 style="margin-top:0">${esc(T('aj_borrar'))}</h2><p>${esc(T('aj_borrar_intro'))}</p>
         <button class="btn peligro" id="aj-borrar">${esc(T('aj_borrar'))}</button></div>`;
-    $('#aj-pers', cont).addEventListener('click', () => UI.conError(async () => {
+    if (OPCIONES.AJUSTES_COMPLETOS) $('#aj-pers', cont).addEventListener('click', () => UI.conError(async () => {
       await Sesion.pedirPersistencia();
       Pantallas.coordinacion('ajustes');
     }));
@@ -2231,11 +2255,11 @@ const Secciones = {
       UI.ocupado();
       await Sesion.cambiarPin(tipo, nuevo);
       UI.libre();
-      await UI.alerta(T('aj_pin_cambiado') + (tipo === 'coord' ? ' ' + T('aj_coord_aviso') : ''));
+      await UI.alerta(T('aj_pin_cambiado') + (tipo === 'coord' && OPCIONES.COPIAS ? ' ' + T('aj_coord_aviso') : ''));
     });
     $('#aj-pa', cont).addEventListener('click', () => cambiar('acceso', T('aj_cambiar_acceso'), 'coord'));
     $('#aj-pc', cont).addEventListener('click', () => cambiar('coord', T('aj_cambiar_coord'), 'acceso'));
-    $('#aj-borrar', cont).addEventListener('click', () => UI.conError(async () => {
+    if (OPCIONES.AJUSTES_COMPLETOS) $('#aj-borrar', cont).addEventListener('click', () => UI.conError(async () => {
       if (!await UI.confirmar(T('aj_borrar_conf1'), { titulo: T('aj_borrar'), aceptar: T('continuar'), peligro: true })) return;
       const ok = await UI.modal({
         titulo: T('aj_borrar'),

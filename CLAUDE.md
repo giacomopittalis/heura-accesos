@@ -25,6 +25,10 @@
   La prueba automática se ejecuta con el Python de Windows (tiene Playwright).
 - Hecho: v1.5.1. Probado con el export real de ClinicCloud del 20/12/2026 (2.702 contactos, 0 errores):
   la cabecera es la de 2026 (la v1.4.0 publicada la rechaza). TIPO «Cliente» se trata como usuario.
+- Hecho: v1.6.0. **Cambia el encargo original:** se ocultan las copias de seguridad (pestaña Còpies, aviso de
+  7 días y botón del cierre; `OPCIONES.COPIAS = false`) y Configuració solo deja cambiar los PIN y ver la versión
+  (`OPCIONES.AJUSTES_COMPLETOS = false`: almacenamiento persistente, resumen y «Esborrar totes les dades»).
+  El código se conserva. La prueba activa las copias con `localStorage.heura_copias = '1'`.
 - Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
   nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad

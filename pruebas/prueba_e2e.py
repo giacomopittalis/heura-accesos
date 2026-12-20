@@ -18,6 +18,8 @@ URL = f'http://localhost:{PORT}/'
 PIN_A, PIN_C = '123456', '654321'
 # La app está en catalán; la prueba comprueba los textos en castellano
 CASTELLANO = "try { localStorage.setItem('heura_idioma', 'es') } catch (e) {}"
+# Las copias están ocultas (OPCIONES.COPIAS = false); se activan aquí para seguir probándolas
+COPIAS = "try { localStorage.setItem('heura_copias', '1') } catch (e) {}"
 
 fallos = []
 def ok(cond, msg):
@@ -66,7 +68,7 @@ def entrar_coord(page, tab):
 with sync_playwright() as p:
     nav = p.chromium.launch()
     ctx = nav.new_context(bypass_csp=True, accept_downloads=True, viewport={'width': 1100, 'height': 900})
-    ctx.add_init_script(CASTELLANO)
+    ctx.add_init_script(CASTELLANO); ctx.add_init_script(COPIAS)
     page = ctx.new_page()
     errores, peticiones = [], []
     page.on('pageerror', lambda e: errores.append(str(e)))
@@ -191,7 +193,7 @@ with sync_playwright() as p:
     page.wait_for_selector('text=5 minutos sin uso'); ok(True, 'bloqueo por inactividad')
 
     print('9. Restaurar la copia en otro dispositivo')
-    ctx2 = nav.new_context(bypass_csp=True, accept_downloads=True); ctx2.add_init_script(CASTELLANO); p2 = ctx2.new_page()
+    ctx2 = nav.new_context(bypass_csp=True, accept_downloads=True); ctx2.add_init_script(CASTELLANO); ctx2.add_init_script(COPIAS); p2 = ctx2.new_page()
     p2.on('pageerror', lambda e: errores.append(str(e)))
     p2.goto(URL); configurar(p2, '222222', '333333')
     p2.click('#b-bloquear'); p2.wait_for_selector('.teclado'); pin(p2, '333333'); p2.wait_for_selector('.tabs'); p2.click('[data-t=copias]')
@@ -208,6 +210,11 @@ with sync_playwright() as p:
     ctx3 = nav.new_context(bypass_csp=True); ctx3.add_init_script(CASTELLANO); p3 = ctx3.new_page(); p3.on('pageerror', lambda e: errores.append(str(e)))
     p3.goto('file://' + os.path.join(REPO, 'index.html')); configurar(p3)
     ok(p3.evaluate('window.isSecureContext'), 'funciona abriendo index.html sin servidor')
+    ok('copia' not in p3.inner_text('#app').lower(), 'sin la opción, el inicio no habla de copias')
+    p3.click('#b-bloquear'); p3.wait_for_selector('.teclado'); pin(p3, PIN_C); p3.wait_for_selector('.tabs')
+    ok(p3.query_selector('[data-t=copias]') is None, 'sin la opción, no hay pestaña Copias')
+    p3.click('[data-t=ajustes]'); p3.wait_for_selector('#aj-pa')
+    ok(p3.query_selector('#aj-pc') and not p3.query_selector('#aj-borrar') and not p3.query_selector('#aj-pers'), 'Configuración solo tiene el cambio de PIN')
 
     externas = [u for u in peticiones if not u.startswith(URL)]
     ok(not externas, f'ninguna petición externa {externas[:2]}')
