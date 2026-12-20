@@ -151,7 +151,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.7.0';
+const VERSION_APP = '1.7.1';
 
 /* Opciones de funcionamiento */
 const OPCIONES = {
@@ -1635,7 +1635,8 @@ const Pantallas = {
       ${mensaje ? `<div class="caja info">${esc(mensaje)}</div>` : ''}
       <p><strong>${esc(T('desb_titulo'))}</strong></p></div>
       <div id="pad">${UI.htmlTeclado()}</div>
-      <p class="pie-aviso centrado">${esc(T('aviso_borrado_chrome'))}</p>`);
+      <p class="pie-aviso centrado">${esc(T('aviso_borrado_chrome'))}</p>
+      <p class="suave pequeno centrado" id="desb-version">${esc(T('aj_version', { v: VERSION_APP }))}</p>`);
     let cuenta = null;
     const ctl = UI.montarTeclado($('#pad'), async (pin, c) => {
       c.error(T('desb_comprobando'));

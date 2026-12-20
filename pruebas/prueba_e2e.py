@@ -193,6 +193,7 @@ with sync_playwright() as p:
     page.click('#b-salir'); page.click('#b-bloquear'); page.wait_for_selector('.teclado')
     ok(page.evaluate('Estado.clave === null && Estado.personas.length === 0'), 'al bloquear se borra la clave de memoria')
     page.evaluate("repo().guardarMeta('intentosAcceso', {n: 9, hasta: 0})")
+    ok(page.evaluate('VERSION_APP') in page.inner_text('#desb-version'), 'la pantalla del PIN muestra la versión')
     pin(page, '000000'); page.wait_for_function("document.querySelector('#pad .error').textContent.includes('Espera')")
     ok(True, 'tras 10 fallos, espera progresiva')
     page.evaluate("repo().guardarMeta('intentosAcceso', {n: 0, hasta: 0})"); page.reload(); page.wait_for_selector('.teclado')
