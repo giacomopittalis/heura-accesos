@@ -1,8 +1,8 @@
 {
-  "name": "Heura Accesos",
-  "short_name": "Heura Accesos",
-  "description": "Registro de accesos a merienda y ducha. Los datos se guardan cifrados solo en este dispositivo.",
-  "lang": "es",
+  "name": "Heura Accessos",
+  "short_name": "Heura Accessos",
+  "description": "Registre d’accessos a l’acollida i la dutxa. Les dades es desen xifrades només en aquest dispositiu.",
+  "lang": "ca",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

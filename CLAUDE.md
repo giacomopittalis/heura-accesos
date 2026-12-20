@@ -17,8 +17,19 @@
 - Hecho: v1.4.0. **Ya no se elige voluntario** (código conservado, `OPCIONES.PEDIR_VOLUNTARIO = false`) y la
   búsqueda de la puerta sugiere **a partir de 5 letras** (`OPCIONES.MIN_CARACTERES_BUSQUEDA`).
   Prueba automática en `pruebas/prueba_e2e.py` (Playwright).
+- Hecho: v1.4.1. Acepta la **cabecera de ClinicCloud de 2026** (44 columnas: `Fecha de nacimiento`,
+  `Nº de documento`…) además de las anteriores. Prueba con `usuarios_sinteticos_formato_2026.csv`.
+- Hecho: v1.5.0. **Interfaz en catalán** (`IDIOMA = 'ca'`; el bloque `es` se mantiene y lo usa la prueba),
+  **MERIENDA se muestra como ACOLLIDA** (código interno `MERIENDA` sin tocar) y **Coordinació ya no tiene
+  botón** en el área de voluntarios: se entra con el PIN de coordinación en la pantalla de bloqueo.
+  La prueba automática se ejecuta con el Python de Windows (tiene Playwright).
+- Hecho: v1.5.1. Probado con el export real de ClinicCloud del 20/12/2026 (2.702 contactos, 0 errores):
+  la cabecera es la de 2026 (la v1.4.0 publicada la rechaza). TIPO «Cliente» se trata como usuario.
+- Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
+  nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad
-  propuestas (lista cifrada, PIN más largos, quitar la entrada con el PIN de coordinación en el bloqueo).
+  propuestas (lista cifrada, PIN más largos). La entrada con el PIN de coordinación en el bloqueo ya no se
+  puede quitar: desde la v1.5.0 es la única forma de entrar en Coordinació.
 - La persona responsable pegó en el chat una fila real (sus propios datos) para mostrar el formato:
   no copiarla nunca a ficheros ni pruebas.
 - **Siguiente:** probarlo en una tablet Android real y publicarlo en GitHub Pages.

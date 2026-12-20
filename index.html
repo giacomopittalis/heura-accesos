@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2f6f6a">
-<title>Heura Accesos</title>
+<title>Heura Accessos</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -145,11 +145,11 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <div id="modal" hidden></div>
 <div id="confirmacion" hidden></div>
 <div id="aviso-version" hidden></div>
-<noscript>Esta aplicación necesita JavaScript.</noscript>
+<noscript>Aquesta aplicació necessita JavaScript.</noscript>
 <script>
 'use strict';
 
-const VERSION_APP = '1.4.0';
+const VERSION_APP = '1.5.1';
 
 /* Opciones de funcionamiento */
 const OPCIONES = {
@@ -161,8 +161,8 @@ const OPCIONES = {
 };
 
 /* =====================================================================
-   TEXTOS — todos los textos de la interfaz. Para traducir al catalán,
-   copiar el bloque "es" como "ca", traducirlo y cambiar IDIOMA.
+   TEXTOS — todos los textos de la interfaz, en castellano ("es") y en
+   catalán ("ca", el que se usa). Al añadir una clave, ponerla en los dos.
    ===================================================================== */
 const TEXTOS = {
   es: {
@@ -198,7 +198,7 @@ const TEXTOS = {
     bloqueado_inactividad: 'Se ha bloqueado tras 5 minutos sin uso.',
 
     inicio_servicio: '¿Qué servicio vas a registrar?',
-    servicio_MERIENDA: 'MERIENDA', servicio_DUCHA: 'DUCHA',
+    servicio_MERIENDA: 'ACOGIDA', servicio_DUCHA: 'DUCHA',
     inicio_voluntario: 'Voluntario/a que registra *',
     inicio_voluntario_ph: 'Busca tu nombre en la lista',
     inicio_voluntario_nota: 'Salen las personas con TIPO «Otros» en ClinicCloud. Se recuerda en este dispositivo.',
@@ -213,6 +213,7 @@ const TEXTOS = {
     inicio_aviso_copia: 'Hace {d} días que no se hace una copia de seguridad.',
     inicio_aviso_copia_nunca: 'Todavía no se ha hecho ninguna copia de seguridad.',
     inicio_hacer_copia: 'Hacer copia ahora',
+    inicio_tarea_coord: 'Lo tiene que hacer coordinación.',
     inicio_sin_lista: 'Todavía no hay lista de personas. Coordinación debe importar el CSV de ClinicCloud.',
     aviso_borrado_chrome: 'Atención: borrar los datos de Chrome o desinstalar la app elimina toda la información que no esté guardada en una copia de seguridad.',
 
@@ -383,8 +384,231 @@ const TEXTOS = {
 
     version_nueva: 'Hay una versión nueva de la app.', version_recargar: 'Actualizar',
   },
+
+  ca: {
+    app_nombre: 'Heura Accessos',
+    aceptar: 'D’acord', cancelar: 'Cancel·la', volver: 'Torna', cerrar: 'Tanca', guardar: 'Desa',
+    continuar: 'Continua', bloquear: 'Bloqueja', cargando: 'Un moment…',
+    error_generico: 'S’ha produït un error: {msg}',
+    error_sin_https: 'Aquesta app s’ha d’obrir per HTTPS (o a localhost). Obre-la des de l’adreça de GitHub Pages.',
+    error_sin_indexeddb: 'Aquest navegador no permet desar dades. Fes servir Chrome normal, no en mode d’incògnit.',
+
+    conf_titulo: 'Configuració inicial',
+    conf_intro: 'Crearàs dos PIN. El PIN d’accés el fan servir els voluntaris per obrir l’app. El PIN de coordinació serveix per importar, exportar, consultar l’historial, fer còpies i canviar la configuració. Per entrar a coordinació, escriu el PIN de coordinació a la pantalla de bloqueig.',
+    conf_aviso: 'IMPORTANT: si s’obliden els PIN, les dades NO es poden recuperar de cap manera. Ningú no les pot recuperar, tampoc qui ha fet l’app. Apunteu-los en un lloc segur i feu còpies de seguretat sovint.',
+    conf_restaurar_nota: 'Véns d’un altre dispositiu? Crea els PIN, bloqueja l’app, entra amb el PIN de coordinació i restaura la còpia a Còpies.',
+    conf_pin_acceso: 'PIN d’accés (de 6 a 12 dígits)',
+    conf_pin_acceso2: 'Repeteix el PIN d’accés',
+    conf_pin_coord: 'PIN de coordinació (de 6 a 12 dígits, diferent del d’accés)',
+    conf_pin_coord2: 'Repeteix el PIN de coordinació',
+    conf_entiendo: 'Entenc que si s’obliden els PIN es perden totes les dades.',
+    conf_crear: 'Crea i comença',
+    conf_creando: 'Preparant el xifratge…',
+    conf_error_entiendo: 'Marca la casella per confirmar que ho has entès.',
+    pin_error_formato: 'El PIN ha de tenir entre 6 i 12 dígits, només números.',
+    pin_error_no_coinciden: 'Els dos PIN no coincideixen.',
+    pin_error_iguales: 'El PIN de coordinació ha de ser diferent del d’accés.',
+
+    desb_titulo: 'Escriu el PIN d’accés',
+    desb_incorrecto: 'PIN incorrecte. Intents fallits: {n}.',
+    desb_espera: 'Massa intents fallits. Espera {s} segons.',
+    desb_minimo: 'El PIN té com a mínim 6 dígits.',
+    desb_comprobando: 'Comprovant…',
+    tecla_borrar: 'Esborra', tecla_ok: 'Entra',
+    bloqueado_inactividad: 'S’ha bloquejat després de 5 minuts sense ús.',
+
+    inicio_servicio: 'Quin servei registraràs?',
+    servicio_MERIENDA: 'ACOLLIDA', servicio_DUCHA: 'DUTXA',
+    inicio_voluntario: 'Voluntari/ària que registra *',
+    inicio_voluntario_ph: 'Busca el teu nom a la llista',
+    inicio_voluntario_nota: 'Hi surten les persones amb TIPUS «Otros» a ClinicCloud. Es recorda en aquest dispositiu.',
+    inicio_voluntario_cambiar: 'Canvia',
+    inicio_voluntario_falta: 'Abans de triar el servei, indica qui registra.',
+    etiqueta_voluntario: 'Voluntari/ària',
+    hoy_titulo: 'Avui a {s}',
+    hoy_accesos: 'accessos',
+    hoy_personas: '{n} persones diferents',
+    hoy_vacio: 'Encara no hi ha cap registre avui.',
+    inicio_coordinacion: 'Coordinació',
+    inicio_aviso_copia: 'Fa {d} dies que no es fa cap còpia de seguretat.',
+    inicio_aviso_copia_nunca: 'Encara no s’ha fet cap còpia de seguretat.',
+    inicio_hacer_copia: 'Fes una còpia ara',
+    inicio_tarea_coord: 'Ho ha de fer coordinació.',
+    inicio_sin_lista: 'Encara no hi ha llista de persones. Coordinació ha d’importar el CSV de ClinicCloud.',
+    aviso_borrado_chrome: 'Atenció: esborrar les dades de Chrome o desinstal·lar l’app elimina tota la informació que no estigui desada en una còpia de seguretat.',
+
+    busq_cambiar: 'Canvia de servei',
+    busq_placeholder: 'Nom, cognoms o document',
+    busq_sin_resultados: 'No s’ha trobat ningú.',
+    busq_minimo: 'Continua escrivint: els suggeriments apareixen a partir de {n} lletres.',
+    busq_no_esta: 'No és a la llista',
+    etiqueta_temporal: 'Temporal',
+    etiqueta_baja: 'Baixa',
+    nacido: 'Nasc. {a}', nacido_desconocido: 'Nasc. ?',
+    doc: 'Doc. {d}', sin_doc: 'Sense document',
+
+    ficha_registrar: 'Registra l’entrada a {s}',
+    ficha_registrar_otra: 'Sí, registra-la una altra vegada',
+    ficha_ya_fichado: 'Ja s’ha registrat avui a {s} a les {h}. La tornes a registrar?',
+    ficha_baja: 'La fitxa és de Baixa. Es registra igualment i es marca per revisar.',
+    ficha_temporal: 'Registre temporal, pendent d’alta a ClinicCloud.',
+    ok_registrado: 'Registrat',
+    ok_revisar: 'Registrat · revisar l’estat (Baixa)',
+    ok_repetido: 'Segona vegada avui en aquest servei.',
+    ok_deshacer: 'Desfés',
+    ok_deshecho: 'Registre desfet',
+    motivo_deshecho: 'Desfet a la porta',
+
+    alta_titulo: 'Persona que no és a la llista',
+    alta_nombre: 'Nom *', alta_apellidos: 'Cognoms *', alta_sexo: 'Sexe',
+    alta_fnac: 'Data de naixement (dd/mm/aaaa)', alta_documento: 'Document (DNI, NIE o passaport)',
+    alta_obs: 'Observacions',
+    sexo_M: 'M', sexo_F: 'F', sexo_vacio: 'Sense indicar',
+    alta_error_oblig: 'El nom i els cognoms són obligatoris.',
+    alta_error_fecha: 'La data ha de tenir el format dd/mm/aaaa.',
+    alta_parecidas: 'És alguna d’aquestes persones?',
+    alta_parecidas_intro: 'Abans de crear un registre nou, comprova que no sigui ja a la llista.',
+    alta_ninguna_parecida: 'No hi ha ningú semblant a la llista.',
+    alta_es_esta: 'És aquesta persona',
+    alta_nueva: 'No, és una persona nova: desa i registra',
+    alta_editar: 'Torna al formulari',
+
+    coord_pin: 'PIN de coordinació',
+    coord_pin_incorrecto: 'PIN incorrecte. Intents fallits: {n}.',
+    coord_titulo: 'Coordinació',
+    coord_salir: 'Surt',
+    tab_importar: 'Importa CSV', tab_fichajes: 'Registres', tab_temporales: 'Temporals',
+    tab_copias: 'Còpies', tab_ajustes: 'Configuració', tab_cierre: 'Tanca el dia',
+
+    cierre_intro: 'Al final de cada dia: revisa el resum, tanca el dia i descarrega l’exportació final. Els registres tancats ja no es poden corregir ni anul·lar.',
+    cierre_pendientes: 'Dies anteriors sense tancar:',
+    cierre_dia: 'Dia',
+    cierre_resumen: 'Resum del {f}',
+    cierre_accesos: 'Accessos', cierre_personas: 'Persones diferents',
+    cierre_detalle: 'Fitxes de Baixa (revisar): {b} · Repetits: {r} · Anul·lats: {a} · Registres temporals nous: {t}',
+    cierre_sin_registros: 'No hi ha registres aquest dia.',
+    cierre_hoy: 'És el dia d’avui: tanca’l quan ja no hagi d’entrar ningú més.',
+    cierre_boton: 'Tanca el dia {f}',
+    cierre_conf: 'Es tancaran {n} registres del {f}. Després no es podran corregir ni anul·lar. Vols continuar?',
+    cierre_si: 'Sí, tanca el dia',
+    cierre_cerrado: 'Dia tancat el {f} per {v}.',
+    cierre_export_titulo: 'Exportació final',
+    cierre_export_intro: 'Descarrega els dos fitxers i desa’ls fora d’aquest aparell, per exemple al llapis de memòria de l’associació. Així no es perd res encara que s’esborri Chrome o s’espatlli l’aparell.',
+    cierre_csv: '1. Registres del dia (CSV)',
+    cierre_copia: '2. Còpia completa xifrada',
+    cierre_descargado: '✓ Descarregat',
+    inicio_dias_sin_cerrar: 'Hi ha {n} dies amb registres sense tancar ({d}).',
+    inicio_cerrar_dias: 'Tanca els dies pendents',
+    aviso_cerrado: 'Tancat',
+
+    imp_intro: 'Tria el CSV exportat de ClinicCloud. Es llegeix en aquest dispositiu i no s’envia enlloc. Substitueix la llista de persones, però mai no esborra els registres.',
+    imp_elegir: 'Tria el fitxer CSV',
+    imp_analizando: 'Llegint el fitxer…',
+    imp_resumen_previo: 'Resum del fitxer «{f}»',
+    imp_cargados: 'Persones importades: {n}',
+    imp_usuarios: 'Usuaris: {n}',
+    imp_voluntarios: 'Voluntaris (TIPUS «Otros»): {n}',
+    imp_voluntarios_motivo: 'Voluntaris (MOTIU amb «volunt»): {n}',
+    imp_tipo_desconocido: 'Amb TIPUS buit o desconegut (es tracten com a usuaris): {n}',
+    imp_minimizacion: 'Només es desen l’ID, l’estat, el nom, els cognoms, el sexe, la data de naixement, el document i el tipus. La resta de columnes (telèfons, correu, domicili, notes…) s’ignoren.',
+    imp_errores: 'Files amb errors (no s’importen): {n}',
+    imp_codificacion: 'Codificació detectada: {c}',
+    imp_sustituira: 'Se substituirà la llista actual ({n} persones). Els registres no es toquen.',
+    imp_confirmar: 'Importa ara',
+    imp_hecho: 'Importació feta',
+    imp_archivadas: 'Persones que ja no són al fitxer (només se’n desa el nom perquè tenen registres): {n}',
+    imp_error_columnas: 'Al fitxer li falten columnes obligatòries: {c}. És l’exportació de contactes de ClinicCloud separada per punt i coma?',
+    imp_error_vacio: 'El fitxer és buit o no té files de dades.',
+    imp_linea: 'Línia {l}: {m}',
+    imp_err_id: 'falta l’IDCONTACTO', imp_err_id_dup: 'IDCONTACTO repetit ({v})',
+    imp_err_nombre: 'falta el nom',
+    imp_estados: 'Estats al fitxer: {e}. Només «Baja» marca els registres per revisar; mai no es rebutja ningú pel seu estat.',
+    imp_en_lineas: '(línies {l})',
+    imp_err_columnas: 'falten columnes a la fila',
+    imp_mas_errores: '… i {n} més.',
+
+    conc_titulo: 'Conciliació de registres temporals',
+    conc_intro: 'Aquestes persones noves del fitxer s’assemblen a registres temporals. Marca les que siguin la mateixa persona: els seus registres passaran a l’IDCONTACTO definitiu.',
+    conc_ninguna: 'No hi ha registres temporals que coincideixin amb persones noves del fitxer.',
+    conc_misma_fecha: 'Mateixa data de naixement',
+    conc_mismo_doc: 'Mateix document',
+    conc_sin_fecha: 'Falta la data de naixement en un dels dos: comprova-ho bé',
+    conc_fusionar: 'Fusiona les marcades',
+    conc_hecho: 'Fusionades: {n}. Registres traslladats: {f}.',
+
+    fich_desde: 'Des de', fich_hasta: 'Fins a', fich_servicio: 'Servei', fich_todos: 'Tots',
+    fich_persona: 'Persona (nom o ID)', fich_anulados: 'Mostra els anul·lats',
+    fich_totales: 'Totals per dia', fich_dia: 'Dia', fich_total: 'Total',
+    fich_lista: 'Registres ({n})', fich_ninguno: 'No hi ha registres amb aquests filtres.',
+    fich_mostrando: 'Es mostren els {n} més recents. Exporta a CSV per veure’ls tots.',
+    col_fecha: 'Data', col_hora: 'Hora', col_servicio: 'Servei', col_persona: 'Persona',
+    col_voluntario: 'Voluntari/ària', col_avisos: 'Avisos',
+    aviso_revisar: 'Revisar l’estat', aviso_repetido: 'Repetit', aviso_anulado: 'Anul·lat', aviso_era: 'Abans {id}',
+    fich_exportar: 'Exporta a CSV', fich_anular: 'Anul·la', fich_corregir: 'Corregeix',
+    fich_anular_titulo: 'Vols anul·lar aquest registre?',
+    fich_anular_texto: 'Quedarà marcat com a anul·lat; no s’esborra.',
+    fich_motivo: 'Motiu (opcional)',
+    fich_corregir_titulo: 'Corregeix el registre',
+    fich_corregir_persona: 'Canvia la persona (busca per nom o document)',
+    fich_persona_actual: 'Persona: {p}',
+    fich_persona_nueva: 'Persona nova: {p}',
+    fich_cambios: 'Canvis: {c}',
+    persona_desconocida: 'ID {id} (sense dades)',
+    cambio_servicio: 'servei {a} → {b}',
+    cambio_persona: 'persona {a} → {b}',
+    cambio_anulado: 'anul·lat',
+
+    tmp_titulo: 'Registres temporals pendents d’alta a ClinicCloud ({n})',
+    tmp_ninguno: 'No hi ha registres temporals pendents.',
+    tmp_exportar: 'Exporta a CSV per a ClinicCloud',
+    tmp_creado: 'Creat el {f} per {v}', tmp_fichajes: 'Registres: {n}',
+    tmp_fusionados: 'Ja fusionats amb la seva fitxa definitiva: {n}',
+    tmp_aviso_export: 'Aquest fitxer conté dades personals completes. Desa’l amb cura i esborra’l després de donar d’alta les persones.',
+
+    copia_ultima: 'Última còpia: {f}', copia_nunca: 'mai',
+    copia_intro: 'La còpia conté totes les dades (persones, temporals i registres), xifrades amb el PIN de coordinació. Desa-la fora de la tauleta, per exemple en un USB o al compte de l’associació.',
+    copia_exportar: 'Exporta la còpia completa',
+    copia_pin: 'Confirma el PIN de coordinació per xifrar la còpia',
+    copia_hecha: 'Còpia descarregada. Desa-la en un lloc segur fora d’aquest dispositiu.',
+    copia_restaurar: 'Restaura una còpia',
+    copia_restaurar_intro: 'Restaurar substitueix TOTES les dades d’aquest dispositiu per les de la còpia. Es demanarà el PIN de coordinació amb què es va fer la còpia.',
+    copia_elegir: 'Tria el fitxer de còpia (.heura)',
+    copia_pin_copia: 'PIN de coordinació de la còpia',
+    copia_formato: 'El fitxer no és una còpia d’Heura Accessos.',
+    copia_pin_mal: 'PIN incorrecte o fitxer malmès.',
+    copia_contenido: 'Còpia del {f}: {p} persones, {t} temporals i {n} registres.',
+    copia_conf1: 'S’esborraran totes les dades actuals d’aquest dispositiu i se substituiran per les de la còpia. Vols continuar?',
+    copia_conf2: 'Segona confirmació: segur que ho vols substituir tot?',
+    copia_restaurar_si: 'Sí, substitueix',
+    copia_restaurada: 'Còpia restaurada.',
+
+    aj_persistente: 'Emmagatzematge persistent',
+    aj_concedido: 'Concedit: Chrome no esborrarà les dades per falta d’espai.',
+    aj_no_concedido: 'No concedit: Chrome podria esborrar les dades si li falta espai. Instal·lar l’app sol solucionar-ho.',
+    aj_no_disponible: 'Aquest navegador no permet demanar-ho.',
+    aj_solicitar: 'Torna-ho a demanar',
+    aj_pines: 'PIN',
+    aj_cambiar_acceso: 'Canvia el PIN d’accés', aj_cambiar_coord: 'Canvia el PIN de coordinació',
+    aj_nuevo_pin: 'PIN nou (de 6 a 12 dígits)', aj_repite_pin: 'Repeteix el PIN nou',
+    aj_pin_cambiado: 'PIN canviat.',
+    aj_coord_aviso: 'Les còpies ja fetes es continuen obrint amb el PIN de coordinació antic.',
+    aj_datos: 'Dades en aquest dispositiu',
+    aj_resumen: '{p} persones, {t} temporals pendents i {f} registres.',
+    aj_version: 'Versió de l’app: {v}',
+    aj_borrar: 'Esborra totes les dades d’aquest dispositiu',
+    aj_borrar_intro: 'Elimina persones, temporals, registres, PIN i configuració. No es pot desfer.',
+    aj_borrar_conf1: 'Vols esborrar TOTES les dades d’aquest dispositiu? El que no sigui en una còpia es perd per sempre.',
+    aj_borrar_conf2: 'Per confirmar-ho, escriu ESBORRAR en majúscules:',
+    aj_borrar_palabra: 'ESBORRAR',
+    aj_borrar_si: 'Esborra-ho tot',
+
+    version_nueva: 'Hi ha una versió nova de l’app.', version_recargar: 'Actualitza',
+  },
 };
-let IDIOMA = 'es';
+// Idioma de la interfaz: catalán. Se puede forzar otro guardando 'heura_idioma' en localStorage (lo usa la prueba automática).
+let IDIOMA = 'ca';
+try { const l = localStorage.getItem('heura_idioma'); if (l && TEXTOS[l]) IDIOMA = l; } catch { /* sin almacenamiento: catalán */ }
+document.documentElement.lang = IDIOMA;
 function T(clave, p) {
   let s = (TEXTOS[IDIOMA] && TEXTOS[IDIOMA][clave]) ?? TEXTOS.es[clave] ?? clave;
   if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (p[k] ?? m));
@@ -973,7 +1197,7 @@ const Fichajes = {
   },
   csv(lista) {
     const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO', 'CERRADO'];
-    const filas = lista.slice().sort((a, b) => a.fechaHora.localeCompare(b.fechaHora)).map(f => [f.personaId, f.idOriginal || '', f.servicio,
+    const filas = lista.slice().sort((a, b) => a.fechaHora.localeCompare(b.fechaHora)).map(f => [f.personaId, f.idOriginal || '', T('servicio_' + f.servicio),
       Util.isoADMY(f.dia), Util.hora(f.fechaHora), f.voluntarioId || '', f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '',
       f.anulado ? 'SI' : '', f.consolidado ? 'SI' : '']);
     return Util.generarCSV(cab, filas);
@@ -991,7 +1215,7 @@ const Fichajes = {
     if (f.consolidado) return false;
     const cambios = [];
     if (servicio && servicio !== f.servicio) {
-      cambios.push(T('cambio_servicio', { a: f.servicio, b: servicio }));
+      cambios.push(T('cambio_servicio', { a: T('servicio_' + f.servicio), b: T('servicio_' + servicio) }));
       f.servicio = servicio;
     }
     if (entrada && entrada.id !== f.personaId) {
@@ -1034,19 +1258,21 @@ const Temporales = {
 const Importador = {
   // Columnas que se leen (nombres normalizados). Vale el export completo de ClinicCloud
   // y el formato reducido antiguo. Todas las demás columnas se ignoran (minimización).
+  // El nombre se compara entero, nunca por «contiene»: así «Documento del tutor» no se toma por
+  // «Nº de documento» (que se normaliza a «n de documento») ni «Nombre del tutor» por «Nombre».
   COLUMNAS: {
     id: { nombres: ['id contacto', 'idcontacto'], etiqueta: 'ID CONTACTO', obligatoria: true },
     estado: { nombres: ['estado'], etiqueta: 'ESTADO', obligatoria: true },
     nombre: { nombres: ['nombre'], etiqueta: 'NOMBRE', obligatoria: true },
     apellidos: { nombres: ['apellidos'], etiqueta: 'APELLIDOS', obligatoria: true },
-    fecha: { nombres: ['fecha nac', 'f nacimiento', 'fecha nacimiento'], etiqueta: 'FECHA NAC.', obligatoria: true },
-    dni: { nombres: ['dni'], etiqueta: 'DNI', obligatoria: true },
+    fecha: { nombres: ['fecha nac', 'f nacimiento', 'fecha nacimiento', 'fecha de nacimiento'], etiqueta: 'FECHA NAC.', obligatoria: true },
+    dni: { nombres: ['dni', 'n de documento', 'no de documento'], etiqueta: 'DNI', obligatoria: true },
     sexo: { nombres: ['sexo'], etiqueta: 'SEXO', obligatoria: false },
     tipo: { nombres: ['tipo'], etiqueta: 'TIPO', obligatoria: false },
     motivo: { nombres: ['motivo'], etiqueta: 'MOTIVO', obligatoria: false },
   },
   // TIPO de ClinicCloud → ¿es voluntario/a?
-  TIPOS: new Map([['paciente', false], ['otros', true]]),
+  TIPOS: new Map([['paciente', false], ['cliente', false], ['otros', true]]),
   async analizar(file) {
     const { texto, codificacion } = Util.decodificar(await file.arrayBuffer());
     const filas = Util.parsearCSV(texto);
@@ -1407,16 +1633,15 @@ const Pantallas = {
         <h1 style="margin:0">${esc(T('app_nombre'))}</h1>
         <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
       ${avisoCopia ? `<div class="caja aviso"><strong>${esc(avisoCopia)}</strong>
-        <div class="fila"><button class="btn" id="b-copia">${esc(T('inicio_hacer_copia'))}</button></div></div>` : ''}
+        <p class="suave">${esc(T('inicio_tarea_coord'))}</p></div>` : ''}
       ${sinCerrar.length ? `<div class="caja aviso"><strong>${esc(T('inicio_dias_sin_cerrar', { n: sinCerrar.length, d: sinCerrar.slice(0, 5).map(([d]) => Util.isoADMY(d)).join(', ') + (sinCerrar.length > 5 ? '…' : '') }))}</strong>
-        <div class="fila"><button class="btn" id="b-cierre">${esc(T('inicio_cerrar_dias'))}</button></div></div>` : ''}
+        <p class="suave">${esc(T('inicio_tarea_coord'))}</p></div>` : ''}
       ${Estado.personas.length ? '' : `<div class="caja info">${esc(T('inicio_sin_lista'))}</div>`}
       ${OPCIONES.PEDIR_VOLUNTARIO ? `<h2>${esc(T('inicio_voluntario'))}</h2>
       <div id="vol-zona"></div>` : ''}
       <h2>${esc(T('inicio_servicio'))}</h2>
       <div class="servicios">${['MERIENDA', 'DUCHA'].map(x =>
         `<button class="btn-servicio ${x} ${x === s ? 'activo' : ''}" data-s="${x}">${esc(T('servicio_' + x))}</button>`).join('')}</div>
-      <div class="fila" style="margin-top:28px"><button class="btn bloque" id="b-coord">${esc(T('inicio_coordinacion'))}</button></div>
       <p class="pie-aviso">${esc(T('aviso_borrado_chrome'))}</p>`);
     const volZona = $('#vol-zona');
     const pintarVol = () => {
@@ -1464,9 +1689,6 @@ const Pantallas = {
       await Datos.guardarConfig();
       Pantallas.busqueda();
     })));
-    $('#b-coord').addEventListener('click', () => Pantallas.coordinacion('fichajes'));
-    if ($('#b-copia')) $('#b-copia').addEventListener('click', () => Pantallas.coordinacion('copias'));
-    if ($('#b-cierre')) $('#b-cierre').addEventListener('click', () => { Estado.diaCierre = null; Pantallas.coordinacion('cierre'); });
   },
 
   // ---------- Búsqueda y fichaje ----------

@@ -180,3 +180,20 @@ Meta (sin cifrar): salt, iteraciones, claves protegidas, contador de intentos fa
 - **Ya no se elige voluntario.** El inicio solo pide el servicio, y los registros guardan `voluntario` e `voluntarioId` vacíos. El código se conserva tras `OPCIONES.PEDIR_VOLUNTARIO = false`; con `true`, vuelve el comportamiento de la v1.1 a la v1.3. Las personas con TIPO «Otros» se siguen importando marcadas y siguen sin salir al registrar entradas.
 - **La búsqueda de la puerta sugiere a partir de 5 letras** (`OPCIONES.MIN_CARACTERES_BUSQUEDA`), sin contar espacios. Con menos, se muestra «Sigue escribiendo…». Las demás búsquedas (corregir un registro, ¿Es alguna de estas?) no cambian.
 - La prueba automática ahora está en el proyecto: `pruebas/prueba_e2e.py`.
+
+## Cambios posteriores (15/12/2026, v1.4.1): cabecera de ClinicCloud de 2026
+
+- ClinicCloud ha cambiado los nombres de las columnas del export de contactos: ahora son 44 (`ID contacto`, `Estado`, `Fecha de nacimiento`, `Nº de documento`, `Tipo`…, más `filtrar_telefono` y `prefijo` al final). Antes, esas dos últimas ya venían en las filas, pero sin nombre en la cabecera.
+- `Importador.COLUMNAS` acepta `fecha de nacimiento` y, para el documento, `n de documento` y `no de documento` («Nº» se normaliza a «n»). Los nombres antiguos se mantienen: el formato anterior sigue funcionando.
+- La columna se busca por **nombre exacto** normalizado, nunca por «contiene». Así `Documento del tutor` no se confunde con `Nº de documento`, ni `Nombre del tutor` con `Nombre`.
+- La recolocación de filas desplazadas por un «;» no depende del número de columnas: compara el número de campos de cada fila con el más habitual y busca TIPO en las posiciones desplazadas. Probado con 44 columnas.
+- Limitación que ya existía: solo se recoloca TIPO. Si el «;» suelto está en un texto libre anterior a `Nº de documento` (por ejemplo, `Domicilio`), el documento de esa fila se lee desplazado.
+- Nuevo fichero de prueba `usuarios_sinteticos_formato_2026.csv`: las mismas 100 personas inventadas con la cabecera nueva y 3 tutores inventados. La prueba automática importa los dos formatos.
+
+## Cambios posteriores (15/12/2026, v1.5.0): catalán, ACOLLIDA y Coordinació sin botón
+
+- **La interfaz está en catalán.** `TEXTOS` tiene los bloques `es` y `ca`, y `IDIOMA = 'ca'`. Se puede forzar otro idioma guardando `heura_idioma` en `localStorage`. La prueba automática lo usa para seguir comprobando los textos en castellano.
+- **MERIENDA pasa a llamarse ACOLLIDA** (ACOGIDA en castellano). Solo cambia el texto: el código interno sigue siendo `MERIENDA`, para que los registros y las copias ya hechos sigan valiendo. El CSV del día escribe el nombre visible (`ACOLLIDA`, `DUTXA`).
+- **El área de voluntarios ya no tiene botón de Coordinació.** Se entra bloqueando la app y escribiendo el PIN de coordinación en la pantalla del PIN. Los avisos del inicio (copia pendiente y días sin cerrar) se siguen mostrando, sin botón, con el texto «Ho ha de fer coordinació».
+- Nombre de la app, `<title>` y `manifest.json` en catalán: «Heura Accessos».
+

@@ -4,7 +4,7 @@ Uso:  python pruebas/prueba_e2e.py            (desde la carpeta del proyecto)
 Necesita: pip install playwright && playwright install chromium-headless-shell
 Solo usa usuarios_sinteticos.csv y datos inventados.
 """
-import csv, io, os, sys, tempfile, threading, time, http.server, functools
+import csv, io, json, os, sys, tempfile, threading, time, http.server, functools
 from playwright.sync_api import sync_playwright
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -16,6 +16,8 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://localhost:{PORT}/'
 PIN_A, PIN_C = '123456', '654321'
+# La app está en catalán; la prueba comprueba los textos en castellano
+CASTELLANO = "try { localStorage.setItem('heura_idioma', 'es') } catch (e) {}"
 
 fallos = []
 def ok(cond, msg):
@@ -29,6 +31,10 @@ CABS = REG[0]; I = {c: i for i, c in enumerate(CABS)}
 DATOS = [r for r in REG[1:] if r and len(r) > I['TIPO']]
 docs = [r[I['DNI']] for r in DATOS if r[I['DNI']]]
 bajas = [r for r in DATOS if r[I['ESTADO']] == 'Baja' and r[I['TIPO']] == 'Paciente']
+# Formato 2026: personas con tutor inventado → su documento propio (Nº de documento)
+R26 = list(csv.reader(io.StringIO(open(os.path.join(REPO, 'usuarios_sinteticos_formato_2026.csv'), encoding='utf-8').read()), delimiter=';'))
+J = {c: i for i, c in enumerate(R26[0])}
+TUTORES = {r[J['ID contacto']]: r[J['Nº de documento']] for r in R26[1:] if len(r) > J['Tipo'] and r[J['Documento del tutor']]}
 
 def fila(**kw):
     r = dict.fromkeys(CABS[:-1], '')
@@ -53,12 +59,14 @@ def configurar(page, a=PIN_A, c=PIN_C):
     page.wait_for_selector('.btn-servicio', timeout=20000)
 
 def entrar_coord(page, tab):
-    page.click('#b-coord'); page.wait_for_selector('.teclado'); pin(page, PIN_C)
+    # Coordinación ya no tiene botón: se bloquea y se entra con el PIN de coordinación
+    page.click('#b-bloquear'); page.wait_for_selector('.teclado'); pin(page, PIN_C)
     page.wait_for_selector('.tabs'); page.click(f'[data-t={tab}]')
 
 with sync_playwright() as p:
     nav = p.chromium.launch()
     ctx = nav.new_context(bypass_csp=True, accept_downloads=True, viewport={'width': 1100, 'height': 900})
+    ctx.add_init_script(CASTELLANO)
     page = ctx.new_page()
     errores, peticiones = [], []
     page.on('pageerror', lambda e: errores.append(str(e)))
@@ -76,16 +84,24 @@ with sync_playwright() as p:
     ok(page.query_selector('#vol-zona') is None, 'no se pide voluntario en el inicio')
 
     print('2. Importar el CSV sintético')
-    page.click('#b-coord'); page.wait_for_selector('.teclado'); pin(page, '111111')
-    page.wait_for_function("document.querySelector('#modal .error').textContent.includes('incorrecto')")
-    ok(True, 'PIN de coordinación incorrecto rechazado')
-    pin(page, PIN_C); page.wait_for_selector('.tabs'); page.click('[data-t=importar]')
-    page.set_input_files('#f-csv', os.path.join(REPO, 'usuarios_sinteticos.csv')); page.wait_for_selector('#imp-ok')
-    t = page.inner_text('#imp-res')
-    ok('Personas importadas: 100' in t and 'Usuarios: 92' in t and 'Voluntarios (TIPO «Otros»): 8' in t, 'resumen 100 = 92 usuarios + 8 voluntarios')
-    ok('errores (no se importan): 0' in t and 'Activo 90 · Baja 10' in t, 'sin errores y con recuento de estados')
-    ok('recolocad' not in t and 'desplazad' not in t, 'no avisa de filas recolocadas')
-    page.click('#imp-ok'); page.wait_for_selector('text=Importación hecha')
+    ok(page.query_selector('#b-coord') is None, 'el área de voluntarios no tiene botón de Coordinación')
+    page.click('#b-bloquear'); page.wait_for_selector('.teclado'); pin(page, '111111')
+    page.wait_for_function("document.querySelector('#pad .error').textContent.includes('incorrecto')")
+    ok(True, 'PIN incorrecto rechazado')
+    pin(page, PIN_C); page.wait_for_selector('.tabs')
+    # Los dos formatos de ClinicCloud: cabecera antigua (FECHA NAC., DNI) y la de 2026 (44 columnas)
+    for fichero in ('usuarios_sinteticos_formato_2026.csv', 'usuarios_sinteticos.csv'):
+        page.click('[data-t=importar]')
+        page.set_input_files('#f-csv', os.path.join(REPO, fichero)); page.wait_for_selector('#imp-ok')
+        t = page.inner_text('#imp-res')
+        ok('Personas importadas: 100' in t and 'Usuarios: 92' in t and 'Voluntarios (TIPO «Otros»): 8' in t, f'{fichero}: resumen 100 = 92 usuarios + 8 voluntarios')
+        ok('errores (no se importan): 0' in t and 'Activo 90 · Baja 10' in t, f'{fichero}: sin errores y con recuento de estados')
+        ok('recolocad' not in t and 'desplazad' not in t, f'{fichero}: no avisa de filas recolocadas')
+        page.click('#imp-ok'); page.wait_for_selector('text=Importación hecha')
+        if fichero == 'usuarios_sinteticos_formato_2026.csv':
+            ok(page.evaluate("Estado.personas.find(p => p.id === '31860729').voluntario"), 'formato 2026: TIPO recolocado en la fila con «;» en Notas')
+            mal = page.evaluate(f"(() => {{ const e = {json.dumps(TUTORES)}; return Object.entries(e).filter(([id, d]) => Estado.personas.find(p => p.id === id).documento !== d); }})()")
+            ok(len(TUTORES) == 3 and not mal, f'formato 2026: «Nº de documento» no se confunde con «Documento del tutor» {mal}')
     page.click('#b-salir'); page.wait_for_selector('.btn-servicio')
 
     print('3. Búsqueda (mínimo 5 letras)')
@@ -175,10 +191,10 @@ with sync_playwright() as p:
     page.wait_for_selector('text=5 minutos sin uso'); ok(True, 'bloqueo por inactividad')
 
     print('9. Restaurar la copia en otro dispositivo')
-    ctx2 = nav.new_context(bypass_csp=True, accept_downloads=True); p2 = ctx2.new_page()
+    ctx2 = nav.new_context(bypass_csp=True, accept_downloads=True); ctx2.add_init_script(CASTELLANO); p2 = ctx2.new_page()
     p2.on('pageerror', lambda e: errores.append(str(e)))
     p2.goto(URL); configurar(p2, '222222', '333333')
-    p2.click('#b-coord'); p2.wait_for_selector('.teclado'); pin(p2, '333333'); p2.wait_for_selector('.tabs'); p2.click('[data-t=copias]')
+    p2.click('#b-bloquear'); p2.wait_for_selector('.teclado'); pin(p2, '333333'); p2.wait_for_selector('.tabs'); p2.click('[data-t=copias]')
     p2.set_input_files('#cp-file', copia); p2.wait_for_selector('#modal .teclado'); pin(p2, PIN_C)
     p2.wait_for_selector('text=103 personas'); p2.click('#modal .btn.primario')
     p2.wait_for_selector('text=Segunda confirmación'); p2.click('#modal .btn.primario')
@@ -189,7 +205,7 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=10000)
     ctx.set_offline(True); page.reload(); page.wait_for_selector('.teclado'); ok(True, 'carga sin conexión (service worker)')
     ctx.set_offline(False)
-    ctx3 = nav.new_context(bypass_csp=True); p3 = ctx3.new_page(); p3.on('pageerror', lambda e: errores.append(str(e)))
+    ctx3 = nav.new_context(bypass_csp=True); ctx3.add_init_script(CASTELLANO); p3 = ctx3.new_page(); p3.on('pageerror', lambda e: errores.append(str(e)))
     p3.goto('file://' + os.path.join(REPO, 'index.html')); configurar(p3)
     ok(p3.evaluate('window.isSecureContext'), 'funciona abriendo index.html sin servidor')
 
