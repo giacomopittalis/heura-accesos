@@ -141,6 +141,15 @@ with sync_playwright() as p:
     buscar('pere marti'); page.click('.resultado >> nth=0'); page.click('#b-registrar'); page.click('#b-deshacer'); time.sleep(1.5)
     ok(page.inner_text('#hoy-num') == '3' and 'Pere' not in page.inner_text('#hoy'), 'Deshacer: no cuenta en la lista del día')
     ok(page.evaluate("Estado.fichajes.every(f => f.voluntario === '' && f.voluntarioId === '')"), 'los registros no guardan voluntario')
+    ayer = page.evaluate('Util.sumarDias(Util.diaLocal(), -1)')
+    page.fill('#b-fecha', ayer); page.wait_for_selector('.caja.aviso >> text=Registrando con fecha')
+    ok(page.inner_text('#hoy-num') == '0', 'otro día: la lista muestra los registros de ese día')
+    buscar('jordi puig'); page.click('.resultado >> nth=0'); ok('Ya se registró' not in page.inner_text('#zona'), 'otro día: no avisa por el registro de hoy')
+    page.click('#b-registrar'); page.wait_for_selector('#confirmacion:not([hidden])'); time.sleep(2.3)
+    ok(page.evaluate(f"Estado.fichajes.some(f => f.dia === '{ayer}' && f.registradoEn && f.fechaHora.slice(0, 10) <= '{ayer}')") and page.inner_text('#hoy-num') == '1', 'registro con fecha pasada')
+    page.evaluate(f"Fichajes.anular(Estado.fichajes.find(f => f.dia === '{ayer}'), 'prueba')")  # para no interferir con el cierre
+    page.fill('#b-fecha', page.evaluate('Util.diaLocal()')); page.wait_for_function("!document.querySelector('#b-fecha').classList.contains('pasado')")
+    ok(page.inner_text('#hoy-num') == '3', 'volver a hoy')
 
     print('5. Persona no encontrada')
     page.fill('#q', 'Ahmed Tazi'); page.click('#b-no-esta'); page.wait_for_selector('#a-n')

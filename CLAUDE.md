@@ -33,6 +33,9 @@
   El código se conserva. La prueba activa copias y cierre con `localStorage.heura_copias = '1'`.
   **DUCHA quitada de momento** (`OPCIONES.SERVICIOS = ['MERIENDA']`); los registros de ducha antiguos se conservan
   y siguen saliendo en Registres. La prueba automática ya no prueba DUCHA.
+- Hecho: v1.7.0. Selector de fecha en la barra de registro (al lado de Bloqueja): por defecto hoy; se puede
+  elegir un día pasado (nunca futuro). El registro toma ese día con la hora actual y guarda `registradoEn`
+  (columna APUNTADO_EN del CSV y etiqueta «Apuntat el…» en Registres). Al bloquear vuelve a hoy.
 - Pendiente: `INSTRUCCIONES.html`, `PRUEBA-MVP.html` y el PDF del equipo siguen en castellano y con los
   nombres antiguos (MERIENDA, botón Coordinación).
 - Pendiente de decidir: cómo mover el CSV de ClinicCloud (de momento, pendrive) y las mejoras de seguridad

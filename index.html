@@ -54,6 +54,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--radio); color: #fff; margin-bottom: 12px; }
 .barra .servicio { font-size: 1.7rem; font-weight: 800; flex: 1; }
 .barra .quien { opacity: .9; }
+.barra .fecha-barra { min-height: 48px; width: auto; max-width: 190px; font-size: 1.05rem; padding: 6px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.75); background: rgba(255,255,255,.15); color: #fff; color-scheme: dark; }
+.barra .fecha-barra.pasado { background: #fff3cd; color: #111; border-color: #fff3cd; color-scheme: light; }
 .barra .btn { min-height: 48px; background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.75); }
 #q { font-size: 1.5rem; padding: 18px; }
 .resultados { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
@@ -149,7 +151,7 @@ ul.errores { margin: .4em 0; padding-left: 1.2em; font-size: .95rem; }
 <script>
 'use strict';
 
-const VERSION_APP = '1.6.1';
+const VERSION_APP = '1.7.0';
 
 /* Opciones de funcionamiento */
 const OPCIONES = {
@@ -229,6 +231,10 @@ const TEXTOS = {
     hoy_accesos: 'accesos',
     hoy_personas: '{n} personas distintas',
     hoy_vacio: 'Todavía no hay registros hoy.',
+    hoy_titulo_dia: '{d} en {s}', hoy_vacio_dia: 'No hay registros ese día.',
+    busq_fecha: 'Fecha de los registros', busq_dia_pasado: 'Registrando con fecha {d}',
+    ficha_ya_fichado_dia: 'Ya se registró el {d} en {s} a las {h}. ¿Registrar otra vez?',
+    aviso_posterior: 'Apuntado el {f}',
     inicio_coordinacion: 'Coordinación',
     inicio_aviso_copia: 'Hace {d} días que no se hace una copia de seguridad.',
     inicio_aviso_copia_nunca: 'Todavía no se ha hecho ninguna copia de seguridad.',
@@ -455,6 +461,10 @@ const TEXTOS = {
     hoy_accesos: 'accessos',
     hoy_personas: '{n} persones diferents',
     hoy_vacio: 'Encara no hi ha cap registre avui.',
+    hoy_titulo_dia: '{d} a {s}', hoy_vacio_dia: 'No hi ha cap registre aquest dia.',
+    busq_fecha: 'Data dels registres', busq_dia_pasado: 'Registres amb data del {d}',
+    ficha_ya_fichado_dia: 'Ja s’ha registrat el {d} a {s} a les {h}. La tornes a registrar?',
+    aviso_posterior: 'Apuntat el {f}',
     inicio_coordinacion: 'Coordinació',
     inicio_aviso_copia: 'Fa {d} dies que no es fa cap còpia de seguretat.',
     inicio_aviso_copia_nunca: 'Encara no s’ha fet cap còpia de seguretat.',
@@ -1058,7 +1068,7 @@ const Sesion = {
   bloquear(porInactividad = false) {
     Estado.clave = null;
     repo().cerrar();
-    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], indiceVoluntarios: [], nombres: new Map(), coordinacion: false, filtros: null, diaCierre: null });
+    Object.assign(Estado, { personas: [], temporales: [], fichajes: [], indice: [], indiceVoluntarios: [], nombres: new Map(), coordinacion: false, filtros: null, diaCierre: null, diaRegistro: null });
     Estado.config = { servicio: null, voluntario: '', voluntarioId: '' };
     UI.cerrarModal();
     UI.ocultarConfirmacion();
@@ -1179,13 +1189,18 @@ const Busqueda = {
 };
 
 const Fichajes = {
-  deHoy(servicio) {
+  // Día en que se registra: hoy, salvo que en la pantalla de registro se haya elegido un día pasado.
+  dia() {
     const hoy = Util.diaLocal();
+    return Estado.diaRegistro && Estado.diaRegistro < hoy ? Estado.diaRegistro : hoy;
+  },
+  deHoy(servicio) {
+    const hoy = Fichajes.dia();
     return Estado.fichajes.filter(f => f.dia === hoy && f.servicio === servicio && !f.anulado)
       .sort((a, b) => b.fechaHora.localeCompare(a.fechaHora));
   },
   ultimoHoy(personaId, servicio) {
-    const hoy = Util.diaLocal();
+    const hoy = Fichajes.dia();
     let ultimo = null;
     for (const f of Estado.fichajes) {
       if (f.personaId === personaId && f.servicio === servicio && f.dia === hoy && !f.anulado &&
@@ -1194,10 +1209,14 @@ const Fichajes = {
     return ultimo;
   },
   async registrar(entrada, repetidoConfirmado = false) {
-    const ahora = new Date();
+    const ahora = new Date(), dia = Fichajes.dia();
+    // Día pasado: esa fecha con la hora actual, y se guarda cuándo se apuntó de verdad
+    const pasado = dia !== Util.diaLocal(ahora);
+    const [a, m, d] = dia.split('-').map(Number);
+    const fh = pasado ? new Date(a, m - 1, d, ahora.getHours(), ahora.getMinutes(), ahora.getSeconds()) : ahora;
     const f = {
       id: crypto.randomUUID(), personaId: entrada.id, servicio: Estado.config.servicio,
-      fechaHora: ahora.toISOString(), dia: Util.diaLocal(ahora),
+      fechaHora: fh.toISOString(), dia, registradoEn: pasado ? ahora.toISOString() : null,
       voluntario: Datos.voluntario(), voluntarioId: Datos.voluntarioId(),
       revisarEstado: entrada.tipo === 'persona' && Util.esBaja(entrada.item.estado),
       repetidoConfirmado: !!repetidoConfirmado, idOriginal: null,
@@ -1223,10 +1242,10 @@ const Fichajes = {
     return lista.length;
   },
   csv(lista) {
-    const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO', 'CERRADO'];
+    const cab = ['ID_PERSONA', 'ID_PROVISIONAL_ORIGINAL', 'SERVICIO', 'FECHA', 'HORA', 'ID_VOLUNTARIO', 'REVISAR_ESTADO', 'REPETIDO', 'ANULADO', 'CERRADO', 'APUNTADO_EN'];
     const filas = lista.slice().sort((a, b) => a.fechaHora.localeCompare(b.fechaHora)).map(f => [f.personaId, f.idOriginal || '', T('servicio_' + f.servicio),
       Util.isoADMY(f.dia), Util.hora(f.fechaHora), f.voluntarioId || '', f.revisarEstado ? 'SI' : '', f.repetidoConfirmado ? 'SI' : '',
-      f.anulado ? 'SI' : '', f.consolidado ? 'SI' : '']);
+      f.anulado ? 'SI' : '', f.consolidado ? 'SI' : '', f.registradoEn ? Util.fechaHora(f.registradoEn) : '']);
     return Util.generarCSV(cab, filas);
   },
   async anular(f, motivo = '') {
@@ -1552,7 +1571,7 @@ const UI = {
     div.className = aviso ? 'aviso' : 'ok';
     div.innerHTML = `<div class="conf-icono">${aviso ? '!' : '✓'}</div>
       <div class="conf-titulo">${esc(f.revisarEstado ? T('ok_revisar') : T('ok_registrado'))}</div>
-      <div class="conf-detalle">${esc(entrada.nombre)}<br>${esc(T('servicio_' + f.servicio))} · ${esc(Util.hora(f.fechaHora))}</div>
+      <div class="conf-detalle">${esc(entrada.nombre)}<br>${esc(T('servicio_' + f.servicio))} · ${esc((f.registradoEn ? Util.isoADMY(f.dia) + ' ' : '') + Util.hora(f.fechaHora))}</div>
       ${f.repetidoConfirmado ? `<div class="conf-detalle">${esc(T('ok_repetido'))}</div>` : ''}
       <button class="btn" id="b-deshacer">${esc(T('ok_deshacer'))}</button>`;
     div.hidden = false;
@@ -1722,11 +1741,14 @@ const Pantallas = {
   busqueda(textoInicial = '') {
     const s = Estado.config.servicio;
     if (!s || (OPCIONES.PEDIR_VOLUNTARIO && !Estado.config.voluntarioId)) { Pantallas.inicio(); return; }
+    const hoyReal = Util.diaLocal(), dia = Fichajes.dia(), pasado = dia !== hoyReal;
     UI.mostrar(`<div class="barra ${s}">
         <div class="servicio">${esc(T('servicio_' + s))}</div>
         ${Datos.voluntario() ? `<div class="quien">${esc(Datos.voluntario())}</div>` : ''}
         <button class="btn" id="b-cambiar">${esc(T('busq_cambiar'))}</button>
+        <input type="date" id="b-fecha" class="fecha-barra ${pasado ? 'pasado' : ''}" value="${esc(dia)}" max="${esc(hoyReal)}" aria-label="${esc(T('busq_fecha'))}" title="${esc(T('busq_fecha'))}">
         <button class="btn" id="b-bloquear">${esc(T('bloquear'))}</button></div>
+      ${pasado ? `<div class="caja aviso"><strong>${esc(T('busq_dia_pasado', { d: Util.isoADMY(dia) }))}</strong></div>` : ''}
       <div class="pantalla-busqueda"><div>
         <input type="search" id="q" placeholder="${esc(T('busq_placeholder'))}" autocomplete="off" autocorrect="off"
           autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${esc(T('busq_placeholder'))}">
@@ -1739,7 +1761,7 @@ const Pantallas = {
       if (!caja) return;
       const lista = Fichajes.deHoy(s);
       const personas = new Set(lista.map(f => f.personaId)).size;
-      caja.innerHTML = `<h2>${esc(T('hoy_titulo', { s: T('servicio_' + s) }))}</h2>
+      caja.innerHTML = `<h2>${esc(pasado ? T('hoy_titulo_dia', { d: Util.isoADMY(dia), s: T('servicio_' + s) }) : T('hoy_titulo', { s: T('servicio_' + s) }))}</h2>
         <div class="contador"><span class="num" id="hoy-num">${lista.length}</span><span>${esc(T('hoy_accesos'))}</span></div>
         ${personas !== lista.length ? `<p class="suave pequeno">${esc(T('hoy_personas', { n: personas }))}</p>` : ''}
         ${lista.length ? `<ol>${lista.map(f => {
@@ -1749,7 +1771,7 @@ const Pantallas = {
             ${tmp ? `<span class="tag tmp">${esc(T('etiqueta_temporal'))}</span>` : ''}
             ${f.revisarEstado ? `<span class="tag baja">${esc(T('etiqueta_baja'))}</span>` : ''}
             ${f.repetidoConfirmado ? `<span class="tag av">${esc(T('aviso_repetido'))}</span>` : ''}</span></li>`;
-        }).join('')}</ol>` : `<p class="vacio">${esc(T('hoy_vacio'))}</p>`}`;
+        }).join('')}</ol>` : `<p class="vacio">${esc(T(pasado ? 'hoy_vacio_dia' : 'hoy_vacio'))}</p>`}`;
     };
     Pantallas._pintarHoy = pintarHoy;
     pintarHoy();
@@ -1775,7 +1797,7 @@ const Pantallas = {
         <div class="res-detalle">${Pantallas.htmlDetalle(entrada)}</div>
         ${entrada.tipo === 'temporal' ? `<div class="caja info">${esc(T('ficha_temporal'))}</div>` : ''}
         ${baja ? `<div class="caja aviso">${esc(T('ficha_baja'))}</div>` : ''}
-        ${previo ? `<div class="caja aviso"><strong>${esc(T('ficha_ya_fichado', { s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }))}</strong></div>` : ''}
+        ${previo ? `<div class="caja aviso"><strong>${esc(pasado ? T('ficha_ya_fichado_dia', { d: Util.isoADMY(dia), s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }) : T('ficha_ya_fichado', { s: T('servicio_' + s), h: Util.hora(previo.fechaHora) }))}</strong></div>` : ''}
         <button class="btn grande primario ${previo ? 'aviso' : ''}" id="b-registrar">${esc(previo ? T('ficha_registrar_otra') : T('ficha_registrar', { s: T('servicio_' + s) }))}</button>
         <button class="btn grande" id="b-cancelar">${esc(T('cancelar'))}</button></div>`;
       $('#b-registrar').focus();
@@ -1796,6 +1818,11 @@ const Pantallas = {
     });
     $('#b-cambiar').addEventListener('click', () => Pantallas.inicio());
     $('#b-bloquear').addEventListener('click', () => Sesion.bloquear());
+    $('#b-fecha').addEventListener('change', e => {
+      const v = e.target.value;
+      Estado.diaRegistro = v && v < Util.diaLocal() ? v : null;  // vacío o futuro → hoy
+      Pantallas.busqueda(q.value);
+    });
     $('#b-no-esta').addEventListener('click', () => Pantallas.altaTemporal({ texto: q.value }));
     q.value = textoInicial;
     if (textoInicial) pintarResultados();
@@ -2072,6 +2099,7 @@ const Secciones = {
     if (f.revisarEstado) t.push(`<span class="tag baja">${esc(T('aviso_revisar'))}</span>`);
     if (f.repetidoConfirmado) t.push(`<span class="tag av">${esc(T('aviso_repetido'))}</span>`);
     if (f.idOriginal) t.push(`<span class="tag tmp">${esc(T('aviso_era', { id: f.idOriginal }))}</span>`);
+    if (f.registradoEn) t.push(`<span class="tag gris">${esc(T('aviso_posterior', { f: Util.fechaHora(f.registradoEn) }))}</span>`);
     if (f.historialCambios && f.historialCambios.length) {
       t.push(`<div class="suave pequeno">${esc(T('fich_cambios', { c: f.historialCambios.map(h => `${Util.fechaHora(h.fechaHora)} ${h.cambio}`).join(' | ') }))}</div>`);
     }
